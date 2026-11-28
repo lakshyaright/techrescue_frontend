@@ -188,7 +188,7 @@ export const RaiseQuery: React.FC = () => {
                 onClick={() => setTicketType('INC')}
                 className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   ticketType === 'INC'
-                    ? 'border-[#059669] bg-[#ECFDF5] shadow-[0_3px_0_#A7F3D0] text-[#111C17]'
+                    ? 'border-[#059669] bg-[#ECFDF5] text-[#111C17]'
                     : 'card-3d text-[#52645B]'
                 }`}
               >
@@ -214,7 +214,7 @@ export const RaiseQuery: React.FC = () => {
                 onClick={() => setTicketType('SER')}
                 className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   ticketType === 'SER'
-                    ? 'border-[#059669] bg-[#ECFDF5] shadow-[0_3px_0_#A7F3D0] text-[#111C17]'
+                    ? 'border-[#059669] bg-[#ECFDF5] text-[#111C17]'
                     : 'card-3d text-[#52645B]'
                 }`}
               >

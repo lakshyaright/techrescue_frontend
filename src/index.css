@@ -42,125 +42,85 @@
   background-size: 22px 22px;
 }
 
-/* Tactile 3D Elevated Surface Cards */
+/* Clean Flat Surface Cards */
 .card-3d {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FAFDFB 100%);
+  background-color: #FFFFFF;
   border: 1px solid #DCE5DF;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 0 #D3DFD8,
-    0 10px 24px -10px rgba(17, 28, 23, 0.09);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 1px 2px rgba(17, 28, 23, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .card-3d:hover {
-  transform: translateY(-2px);
   border-color: #B7D8C8;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 0 #C4D9CD,
-    0 16px 32px -12px rgba(5, 150, 105, 0.14);
+  box-shadow: 0 4px 12px -4px rgba(17, 28, 23, 0.08);
 }
 
 .card-3d-static {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FBFDFC 100%);
+  background-color: #FFFFFF;
   border: 1px solid #DCE5DF;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 0 #D5E1DA,
-    0 8px 20px -10px rgba(17, 28, 23, 0.08);
+  box-shadow: 0 1px 2px rgba(17, 28, 23, 0.04);
 }
 
-/* Tactile 3D Deep Emerald Highlight Panel (replaces heavy black panels) */
+/* Clean Emerald Highlight Panel */
 .panel-3d-green {
-  background: linear-gradient(145deg, #059669 0%, #047857 52%, #065F46 100%);
-  border: 1px solid #10B981;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 4px 0 #064E3B,
-    0 18px 34px -12px rgba(6, 95, 70, 0.38);
+  background-color: #059669;
+  border: 1px solid #047857;
+  box-shadow: 0 4px 16px -6px rgba(6, 95, 70, 0.22);
 }
 
-/* Tactile 3D Primary Green Button */
+/* Clean Primary Green Button */
 .btn-3d-green {
-  background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+  background-color: #059669;
   color: #FFFFFF;
-  border: 1px solid #047857;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 3px 0 #065F46,
-    0 8px 16px -4px rgba(5, 150, 105, 0.35);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+  border: 1px solid #059669;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-3d-green:hover:not(:disabled) {
-  filter: brightness(1.03);
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 4px 0 #065F46,
-    0 12px 20px -4px rgba(5, 150, 105, 0.42);
+  background-color: #047857;
+  border-color: #047857;
 }
 
 .btn-3d-green:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 1px 0 #065F46,
-    0 3px 6px -2px rgba(5, 150, 105, 0.28);
+  background-color: #065F46;
+  border-color: #065F46;
 }
 
-/* Tactile 3D Crisp White Secondary Button */
+/* Clean White Secondary Button */
 .btn-3d-white {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F5F8F6 100%);
+  background-color: #FFFFFF;
   color: #111C17;
   border: 1px solid #D3DFD8;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 2px 0 #C7D6CE,
-    0 4px 10px -4px rgba(17, 28, 23, 0.08);
-  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn-3d-white:hover:not(:disabled) {
+  background-color: #F4F7F5;
   border-color: #059669;
   color: #047857;
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 3px 0 #B6CFC2,
-    0 8px 16px -6px rgba(5, 150, 105, 0.16);
 }
 
 .btn-3d-white:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 1px 0 #C7D6CE;
+  background-color: #EAF2ED;
 }
 
-/* Tactile Inset Input Field */
+/* Clean Flat Input Field */
 .input-3d {
   background-color: #FFFFFF;
   border: 1px solid #CFDCD4;
-  box-shadow: inset 0 1px 2px rgba(17, 28, 23, 0.05);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .input-3d:focus {
   outline: none;
   border-color: #059669;
-  box-shadow:
-    inset 0 1px 2px rgba(17, 28, 23, 0.04),
-    0 0 0 3px rgba(5, 150, 105, 0.14);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
 }
 
-/* 3D Showcase Frame for Editorial Hero Media */
+/* Clean Media Frame */
 .frame-3d {
-  border: 1px solid #CFE0D6;
-  box-shadow:
-    0 4px 0 #C2D6CB,
-    0 22px 44px -16px rgba(6, 78, 59, 0.22);
+  border: 1px solid #DCE5DF;
+  box-shadow: 0 6px 20px -10px rgba(17, 28, 23, 0.12);
 }
 
 .tabular-nums {
