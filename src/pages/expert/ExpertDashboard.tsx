@@ -12,24 +12,16 @@ import {
   AlertCircle, 
   Zap,
   ShieldCheck,
-  Server,
-  RotateCcw,
-  Terminal,
-  Monitor
+  RotateCcw
 } from 'lucide-react';
 import { StatusBadge, PriorityBadge } from '../../components/common/Badge';
-import { RemoteSessionLauncherModal } from '../../components/common/RemoteSessionLauncherModal';
-import { RemoteConsoleModal } from '../../components/common/RemoteConsoleModal';
-import { RemoteSession } from '../../types';
 
 export const ExpertDashboard: React.FC = () => {
   const { currentUser, refreshUsers } = useAuth();
-  const { tickets, acceptJobAsExpert, refreshData, remoteSessions } = useData();
+  const { tickets, acceptJobAsExpert, refreshData } = useData();
   const navigate = useNavigate();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [launcherModalOpen, setLauncherModalOpen] = useState(false);
-  const [activeConsoleSession, setActiveConsoleSession] = useState<RemoteSession | null>(null);
 
   useEffect(() => {
     handleRefresh();
@@ -86,16 +78,6 @@ export const ExpertDashboard: React.FC = () => {
           >
             <RotateCcw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-blue-600' : ''}`} />
             <span>{isRefreshing ? 'Syncing...' : 'Sync DB'}</span>
-          </button>
-
-          {/* ITEM 5: ManageEngine Remote Control Tool Launcher Button */}
-          <button
-            onClick={() => setLauncherModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
-            title="Generate ManageEngine Windows Remote Desktop or PowerShell access URL"
-          >
-            <Server className="w-3.5 h-3.5" />
-            <span>ManageEngine Remote Access</span>
           </button>
 
           <button
@@ -196,16 +178,6 @@ export const ExpertDashboard: React.FC = () => {
                     </span>
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => {
-                          setLauncherModalOpen(true);
-                        }}
-                        className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
-                        title="Take control of client machine remotely"
-                      >
-                        <Server className="w-3.5 h-3.5" />
-                        <span>Remote Access</span>
-                      </button>
-                      <button
                         onClick={() => navigate(`/client/query/${t.id}`)}
                         className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                       >
@@ -264,23 +236,6 @@ export const ExpertDashboard: React.FC = () => {
           )}
         </div>
       </div>
-
-      {/* Remote Session Launcher Modal */}
-      <RemoteSessionLauncherModal
-        isOpen={launcherModalOpen}
-        onClose={() => setLauncherModalOpen(false)}
-        onLaunchConsole={(session) => setActiveConsoleSession(session)}
-      />
-
-      {/* Live Remote Console Modal */}
-      {activeConsoleSession && (
-        <RemoteConsoleModal
-          session={activeConsoleSession}
-          isOpen={Boolean(activeConsoleSession)}
-          onClose={() => setActiveConsoleSession(null)}
-          isExpert={true}
-        />
-      )}
     </div>
   );
 };

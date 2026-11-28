@@ -91,38 +91,6 @@ export interface ChatMessage {
   attachmentName?: string;
 }
 
-export interface RemoteSession {
-  id: string;
-  ticketId: string;
-  ticketNumber: string;
-  expertId: string;
-  expertName: string;
-  clientId: string;
-  clientName: string;
-  sessionToken: string;
-  accessUrl: string;
-  status: 'PENDING' | 'CONNECTED' | 'TERMINATED';
-  createdAt: string;
-  connectedAt?: string;
-  terminatedAt?: string;
-  targetHostname?: string;
-  osInfo?: string;
-  windowsEdition?: string;
-  computerName?: string;
-  domainOrWorkgroup?: string;
-  ipAddress?: string;
-  activeUser?: string;
-  quickSupportPin?: string;
-  blankScreenActive?: boolean;
-  inputBlocked?: boolean;
-  protocol: 
-    | 'Windows Remote Desktop (WebRTC/RDP)' 
-    | 'Windows PowerShell Admin CLI' 
-    | 'Windows QuickSupport Agent'
-    | 'WebRTC P2P Desktop' 
-    | 'Encrypted SSH Terminal';
-}
-
 export interface QueryTicket {
   id: string;
   ticketNumber: string; // INC-20261008-0001 or SER-20261008-0001

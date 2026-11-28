@@ -6,8 +6,7 @@ import {
   PaymentTransaction, 
   TicketStatus, 
   TicketPriority, 
-  WorkLog,
-  RemoteSession
+  WorkLog
 } from '../types';
 import { useAuth } from './AuthContext';
 import { useNotifications } from './NotificationContext';
@@ -18,7 +17,6 @@ interface DataContextType {
   messages: ChatMessage[];
   activityLogs: ActivityLog[];
   payments: PaymentTransaction[];
-  remoteSessions: RemoteSession[];
   isLoading: boolean;
   refreshData: () => Promise<void>;
   
@@ -44,9 +42,6 @@ interface DataContextType {
   resolveTicket: (ticketId: string, resolutionSummary: string, preventiveMeasures: string) => Promise<{ success: boolean; error?: string }>;
   confirmAndReleasePayment: (ticketId: string, rating: number, feedback: string) => Promise<{ success: boolean; error?: string }>;
   adminOverrideTicket: (ticketId: string, updates: Partial<QueryTicket>) => Promise<{ success: boolean; error?: string }>;
-  createRemoteSession: (ticketId: string, protocol?: RemoteSession['protocol']) => Promise<{ success: boolean; session?: RemoteSession; error?: string }>;
-  connectRemoteSession: (sessionId: string) => Promise<{ success: boolean }>;
-  terminateRemoteSession: (sessionId: string) => Promise<{ success: boolean }>;
   getTicketById: (ticketId: string) => QueryTicket | undefined;
   getMessagesForTicket: (ticketId: string) => ChatMessage[];
   resetToDefaultData: () => void;
@@ -63,14 +58,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
   const [payments, setPayments] = useState<PaymentTransaction[]>([]);
-  const [remoteSessions, setRemoteSessions] = useState<RemoteSession[]>(() => {
-    try {
-      const saved = localStorage.getItem('techrescue_remote_sessions');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Fetch all live records from the database
@@ -471,89 +458,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   };
 
-  // Item 5: ManageEngine-Style Windows Remote Take-Control Engine
-  const createRemoteSession = async (
-    ticketId: string, 
-    protocol: RemoteSession['protocol'] = 'Windows Remote Desktop (WebRTC/RDP)'
-  ) => {
-    const ticket = tickets.find(t => t.id === ticketId);
-    if (!ticket) return { success: false, error: 'Ticket not found' };
-
-    const cleanNum = ticket.ticketNumber.replace(/[^A-Za-z0-9]/g, '');
-    const pinPart1 = Math.floor(100 + Math.random() * 900);
-    const pinPart2 = Math.floor(100 + Math.random() * 900);
-    const quickSupportPin = `${pinPart1}-${pinPart2}`;
-    const sessionId = `TR-WIN-${cleanNum.slice(-4) || '8492'}-${pinPart1}`;
-    const sessionToken = `tok_${Math.random().toString(36).substring(2)}${Date.now()}`;
-    const baseUrl = window.location.origin;
-    const accessUrl = `${baseUrl}/client/query/${ticket.id}?remoteSession=${sessionId}&token=${sessionToken}`;
-    const computerName = `DESKTOP-${cleanNum.slice(-4) || 'WIN11'}`;
-    const companyTag = ticket.clientCompany?.toUpperCase().replace(/[^A-Z]/g, '') || 'CORP';
-
-    const newSession: RemoteSession = {
-      id: sessionId,
-      ticketId,
-      ticketNumber: ticket.ticketNumber,
-      expertId: currentUser?.id || 'usr-expert-1',
-      expertName: currentUser?.name || 'Remote Specialist',
-      clientId: ticket.clientId,
-      clientName: ticket.clientName,
-      sessionToken,
-      accessUrl,
-      status: 'PENDING',
-      createdAt: new Date().toISOString(),
-      targetHostname: computerName,
-      computerName,
-      windowsEdition: 'Windows 11 Pro 64-bit (Build 22631.3880)',
-      domainOrWorkgroup: `${companyTag}.LOCAL`,
-      ipAddress: '192.168.1.184',
-      activeUser: `${companyTag}\\${ticket.clientName.replace(/\s+/g, '.').toLowerCase()}`,
-      quickSupportPin,
-      blankScreenActive: false,
-      inputBlocked: false,
-      osInfo: 'Microsoft Windows 11 Enterprise (Version 23H2 / x64)',
-      protocol
-    };
-
-    const updatedSessions = [newSession, ...remoteSessions.filter(s => s.ticketId !== ticketId)];
-    setRemoteSessions(updatedSessions);
-    localStorage.setItem('techrescue_remote_sessions', JSON.stringify(updatedSessions));
-
-    // Send session card into chat
-    await sendChatMessage(
-      ticketId,
-      `[WINDOWS_REMOTE_INVITE]: ManageEngine Remote Access generated for ${computerName}. QuickSupport PIN: ${quickSupportPin} | Join Link: ${accessUrl}`
-    );
-
-    // Record in work logs
-    await addWorkLog(
-      ticketId,
-      0.1,
-      `Initiated ManageEngine-style Windows Remote Control session on ${computerName} (${protocol}). PIN: ${quickSupportPin}`,
-      true
-    );
-
-    return { success: true, session: newSession };
-  };
-
-  const connectRemoteSession = async (sessionId: string) => {
-    const updated = remoteSessions.map(s =>
-      s.id === sessionId ? { ...s, status: 'CONNECTED' as const, connectedAt: new Date().toISOString() } : s
-    );
-    setRemoteSessions(updated);
-    localStorage.setItem('techrescue_remote_sessions', JSON.stringify(updated));
-    return { success: true };
-  };
-
-  const terminateRemoteSession = async (sessionId: string) => {
-    const updated = remoteSessions.map(s =>
-      s.id === sessionId ? { ...s, status: 'TERMINATED' as const, terminatedAt: new Date().toISOString() } : s
-    );
-    setRemoteSessions(updated);
-    localStorage.setItem('techrescue_remote_sessions', JSON.stringify(updated));
-    return { success: true };
-  };
-
   const getTicketById = (ticketId: string) => {
     return tickets.find(t => t.id === ticketId);
   };
@@ -573,7 +477,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         messages,
         activityLogs,
         payments,
-        remoteSessions,
         isLoading,
         refreshData,
         createTicket,
@@ -585,9 +488,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         resolveTicket,
         confirmAndReleasePayment,
         adminOverrideTicket,
-        createRemoteSession,
-        connectRemoteSession,
-        terminateRemoteSession,
         getTicketById,
         getMessagesForTicket,
         resetToDefaultData

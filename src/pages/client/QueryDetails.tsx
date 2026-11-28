@@ -17,17 +17,9 @@ import {
   Activity, 
   Star,
   Download,
-  Share2,
-  Terminal,
-  Monitor,
-  ExternalLink,
-  Copy,
-  Check,
-  RefreshCw
+  Share2
 } from 'lucide-react';
 import { StatusBadge, PriorityBadge } from '../../components/common/Badge';
-import { RemoteSessionLauncherModal } from '../../components/common/RemoteSessionLauncherModal';
-import { RemoteConsoleModal } from '../../components/common/RemoteConsoleModal';
 
 export const QueryDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -38,7 +30,6 @@ export const QueryDetails: React.FC = () => {
     messages, 
     activityLogs, 
     payments, 
-    remoteSessions,
     refreshData,
     sendChatMessage, 
     addWorkLog, 
@@ -69,12 +60,6 @@ export const QueryDetails: React.FC = () => {
   const [logNotes, setLogNotes] = useState('');
   const [isSubmittingLog, setIsSubmittingLog] = useState(false);
 
-  // Remote Take-Control Session modals
-  const [isRemoteLauncherOpen, setIsRemoteLauncherOpen] = useState(false);
-  const [isRemoteConsoleOpen, setIsRemoteConsoleOpen] = useState(false);
-  const [selectedSession, setSelectedSession] = useState<any | null>(null);
-  const [copiedToken, setCopiedToken] = useState(false);
-
   useEffect(() => {
     refreshData();
   }, [id, refreshData]);
@@ -95,10 +80,6 @@ export const QueryDetails: React.FC = () => {
       </div>
     );
   }
-
-  const activeRemoteSession = remoteSessions.find(
-    s => s.ticketId === ticket?.id && s.status !== 'TERMINATED'
-  );
 
   const ticketMessages = messages.filter(m => m.queryId === ticket.id);
   const ticketActivities = activityLogs.filter(a => a.queryId === ticket.id);
@@ -199,94 +180,6 @@ export const QueryDetails: React.FC = () => {
                 {ticket.engineerLocation || 'Remote investigation'}
               </span>
             </div>
-          </div>
-
-          {/* Remote Take-Control Direct Action Banner */}
-          <div className="mt-4 pt-4 border-t border-slate-100">
-            {activeRemoteSession ? (
-              <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-950 via-slate-900 to-cyan-950 border border-emerald-500/30 text-white shadow-md">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center shrink-0 text-blue-400 font-bold text-xs">
-                      ME
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                          ManageEngine Remote Bridge ({activeRemoteSession.status})
-                        </span>
-                        <span className="text-[11px] font-mono text-cyan-300">
-                          {activeRemoteSession.windowsEdition || 'Windows 11 Pro x64'}
-                        </span>
-                      </div>
-                      <p className="text-xs font-semibold text-slate-200 mt-1">
-                        Host: <span className="font-mono text-cyan-300">{activeRemoteSession.computerName || activeRemoteSession.targetHostname || 'DESKTOP-TR94'}</span>
-                        <span className="text-slate-400 font-normal"> · PIN: </span>
-                        <span className="font-mono font-bold text-amber-300">{activeRemoteSession.quickSupportPin || '842-195'}</span>
-                        <span className="text-slate-400 font-normal"> · User: </span>
-                        <span className="text-slate-300">{activeRemoteSession.activeUser || 'CORP\\Admin'}</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      onClick={() => {
-                        const shareUrl = `${window.location.origin}/remote-session/${activeRemoteSession.id}?token=${activeRemoteSession.sessionToken}`;
-                        navigator.clipboard.writeText(shareUrl);
-                        setCopiedToken(true);
-                        setTimeout(() => setCopiedToken(false), 2000);
-                      }}
-                      className="px-3 py-1.5 bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 rounded-lg text-xs font-semibold border border-slate-700 inline-flex items-center gap-1.5 transition-colors"
-                      title="Copy Remote Access Link"
-                    >
-                      {copiedToken ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedToken ? 'Copied' : 'Copy URL'}</span>
-                    </button>
-
-                    <button
-                      onClick={() => {
-                        setSelectedSession(activeRemoteSession);
-                        setIsRemoteConsoleOpen(true);
-                      }}
-                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-all"
-                    >
-                      <Terminal className="w-3.5 h-3.5" />
-                      <span>
-                        {role === 'CLIENT' ? 'Authorize & Connect Remote Session' : 'Launch Remote Console'}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200">
-                <div className="flex items-center gap-2.5">
-                  <Terminal className="w-4 h-4 text-slate-500 shrink-0" />
-                  <div>
-                    <span className="text-xs font-semibold text-slate-800 block">
-                      Remote Take-Control Diagnostics
-                    </span>
-                    <span className="text-[11px] text-slate-500 block">
-                      {role === 'CLIENT' 
-                        ? 'Specialist has not generated a remote access link yet. When requested, a secure one-click authorization button will appear here.'
-                        : 'Need root shell or live screen access to fix this issue? Generate an encrypted remote take-control session for the user.'}
-                    </span>
-                  </div>
-                </div>
-
-                {(role === 'EXPERT' || role === 'ENGINEER' || role === 'ADMIN') && (
-                  <button
-                    onClick={() => setIsRemoteLauncherOpen(true)}
-                    className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Generate Remote URL</span>
-                  </button>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -882,31 +775,6 @@ export const QueryDetails: React.FC = () => {
             </button>
           </div>
         </div>
-      )}
-
-      {/* Remote Take-Control Launcher Modal */}
-      <RemoteSessionLauncherModal
-        isOpen={isRemoteLauncherOpen}
-        onClose={() => setIsRemoteLauncherOpen(false)}
-        onLaunchConsole={(sess) => {
-          setSelectedSession(sess);
-          setIsRemoteLauncherOpen(false);
-          setIsRemoteConsoleOpen(true);
-        }}
-        defaultTicketId={ticket.id}
-      />
-
-      {/* Remote Take-Control Interactive Console Modal */}
-      {(selectedSession || activeRemoteSession) && (
-        <RemoteConsoleModal
-          isOpen={isRemoteConsoleOpen}
-          onClose={() => {
-            setIsRemoteConsoleOpen(false);
-            setSelectedSession(null);
-          }}
-          session={selectedSession || activeRemoteSession!}
-          isExpert={role === 'EXPERT' || role === 'ENGINEER' || role === 'ADMIN'}
-        />
       )}
     </div>
   );
