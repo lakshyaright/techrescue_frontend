@@ -29,7 +29,7 @@ export const AdminReports: React.FC = () => {
 
         <button
           onClick={() => alert('Exporting full enterprise compliance PDF report...')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg btn-3d-green text-xs font-semibold shadow-xs cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export Executive Dossier</span>
@@ -37,24 +37,24 @@ export const AdminReports: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 p-5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
+        <div className="lg:col-span-8 p-5 rounded-xl card-3d-static space-y-3">
           <h3 className="text-sm font-semibold text-slate-900">Weekly Incident Influx & Closure Trajectory</h3>
           <DailyTrendChart tickets={tickets} />
         </div>
 
-        <div className="lg:col-span-4 p-5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
+        <div className="lg:col-span-4 p-5 rounded-xl card-3d-static space-y-3">
           <h3 className="text-sm font-semibold text-slate-900">Infrastructure Layer Breakdown</h3>
           <CategoryBreakdownChart tickets={tickets} />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 p-5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3">
+        <div className="lg:col-span-6 p-5 rounded-xl card-3d-static space-y-3">
           <h3 className="text-sm font-semibold text-slate-900">SLA Severity Matrix & Target Compliance</h3>
           <ResolutionSlaMetrics tickets={tickets} />
         </div>
 
-        <div className="lg:col-span-6 p-5 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3 text-xs">
+        <div className="lg:col-span-6 p-5 rounded-xl card-3d-static space-y-3 text-xs">
           <h3 className="text-sm font-semibold text-slate-900">Network Operational Highlights</h3>
           <div className="space-y-2 pt-1 text-slate-700 leading-relaxed">
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex items-start gap-2">

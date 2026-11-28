@@ -65,7 +65,7 @@ export const Pricing: React.FC = () => {
   return (
     <div className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-semibold text-blue-600 uppercase tracking-widest">
+        <span className="text-xs font-semibold text-emerald-600 uppercase tracking-widest">
           Transparent Pricing
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
@@ -82,13 +82,13 @@ export const Pricing: React.FC = () => {
             key={idx}
             className={`p-8 rounded-2xl bg-white border flex flex-col justify-between transition-all ${
               p.popular
-                ? 'border-blue-500 shadow-md ring-2 ring-blue-500/10'
+                ? 'border-emerald-500 shadow-md ring-2 ring-emerald-500/10'
                 : 'border-slate-200 shadow-2xs hover:border-slate-300'
             }`}
           >
             <div className="space-y-4">
               {p.popular && (
-                <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                   Most Popular for Production
                 </span>
               )}
@@ -125,8 +125,8 @@ export const Pricing: React.FC = () => {
                 }}
                 className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold transition-colors ${
                   p.popular
-                    ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-xs'
-                    : 'bg-slate-900 text-white hover:bg-slate-800'
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'
+                    : 'bg-emerald-700 text-white hover:bg-emerald-800'
                 }`}
               >
                 {p.cta}

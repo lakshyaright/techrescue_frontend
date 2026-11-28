@@ -55,7 +55,7 @@ export const ExpertJobs: React.FC = () => {
           onClick={() => setActiveTab('available')}
           className={`py-3 px-4 border-b-2 transition-colors ${
             activeTab === 'available'
-              ? 'border-blue-600 text-blue-600 font-bold'
+              ? 'border-emerald-600 text-emerald-600 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -65,7 +65,7 @@ export const ExpertJobs: React.FC = () => {
           onClick={() => setActiveTab('active')}
           className={`py-3 px-4 border-b-2 transition-colors ${
             activeTab === 'active'
-              ? 'border-blue-600 text-blue-600 font-bold'
+              ? 'border-emerald-600 text-emerald-600 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -75,7 +75,7 @@ export const ExpertJobs: React.FC = () => {
           onClick={() => setActiveTab('completed')}
           className={`py-3 px-4 border-b-2 transition-colors ${
             activeTab === 'completed'
-              ? 'border-blue-600 text-blue-600 font-bold'
+              ? 'border-emerald-600 text-emerald-600 font-bold'
               : 'border-transparent text-slate-500 hover:text-slate-800'
           }`}
         >
@@ -93,12 +93,12 @@ export const ExpertJobs: React.FC = () => {
           displayList.map((t) => (
             <div
               key={t.id}
-              className="p-5 sm:p-6 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-slate-300 transition-colors space-y-4 text-xs"
+              className="p-5 sm:p-6 rounded-xl card-3d-static hover:border-slate-300 transition-colors space-y-4 text-xs"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-blue-600">{t.ticketNumber}</span>
+                    <span className="font-mono font-bold text-emerald-600">{t.ticketNumber}</span>
                     <span className="text-slate-300">·</span>
                     <StatusBadge status={t.status} size="sm" />
                     <span className="text-slate-300">·</span>
@@ -139,7 +139,7 @@ export const ExpertJobs: React.FC = () => {
                   {t.status === 'OPEN' ? (
                     <button
                       onClick={() => handleClaimJob(t.id)}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs shadow-2xs"
+                      className="px-4 py-2 btn-3d-green font-semibold rounded-lg text-xs shadow-2xs"
                     >
                       Accept & Lock Incident
                     </button>
@@ -163,7 +163,7 @@ export const ExpertJobs: React.FC = () => {
                       )}
                       <button
                         onClick={() => navigate(`/client/query/${t.id}`)}
-                        className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs flex items-center gap-1 shadow-2xs"
+                        className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg text-xs flex items-center gap-1 shadow-2xs"
                       >
                         <span>Incident Workspace & Diagnostics</span>
                         <ArrowRight className="w-3.5 h-3.5" />

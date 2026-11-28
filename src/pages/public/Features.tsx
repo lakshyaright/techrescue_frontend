@@ -62,7 +62,7 @@ export const Features: React.FC = () => {
     <div className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-semibold text-blue-600 uppercase tracking-widest">
+        <span className="text-xs font-semibold text-emerald-600 uppercase tracking-widest">
           Enterprise Features
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
@@ -80,9 +80,9 @@ export const Features: React.FC = () => {
           return (
             <div
               key={idx}
-              className="p-6 rounded-xl border border-slate-200 bg-white shadow-2xs hover:border-blue-300 transition-colors space-y-3"
+              className="p-6 rounded-xl card-3d-static hover:border-emerald-300 transition-colors space-y-3"
             >
-              <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                 <Icon className="w-5 h-5" />
               </div>
               <h3 className="text-base font-semibold text-slate-900">{feat.title}</h3>
@@ -96,9 +96,9 @@ export const Features: React.FC = () => {
       </div>
 
       {/* Technical Architecture Highlight */}
-      <div className="p-8 rounded-2xl bg-slate-900 text-white space-y-6">
+      <div className="p-8 rounded-2xl bg-emerald-700 text-white space-y-6">
         <div className="max-w-2xl space-y-2">
-          <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider">
+          <span className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
             Architecture & Reliability
           </span>
           <h2 className="text-2xl font-bold tracking-tight">
@@ -109,13 +109,13 @@ export const Features: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-blue-300 overflow-x-auto space-y-1">
+        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto space-y-1">
           <p className="text-slate-500">// Transactional Assignment Lock</p>
-          <p><span className="text-purple-400">BEGIN TRANSACTION;</span></p>
-          <p>&nbsp;&nbsp;<span className="text-blue-400">SELECT</span> * <span className="text-blue-400">FROM</span> tickets <span className="text-blue-400">WHERE</span> id = 'INC-10231' <span className="text-yellow-400">FOR UPDATE;</span></p>
+          <p><span className="text-emerald-400">BEGIN TRANSACTION;</span></p>
+          <p>&nbsp;&nbsp;<span className="text-emerald-400">SELECT</span> * <span className="text-emerald-400">FROM</span> tickets <span className="text-emerald-400">WHERE</span> id = 'INC-10231' <span className="text-emerald-400">FOR UPDATE;</span></p>
           <p>&nbsp;&nbsp;<span className="text-slate-400">-- Verified: Status == 'OPEN'</span></p>
-          <p>&nbsp;&nbsp;<span className="text-blue-400">UPDATE</span> tickets <span className="text-blue-400">SET</span> status = 'IN_PROGRESS', assigned_expert_id = 'usr-expert-1';</p>
-          <p><span className="text-purple-400">COMMIT;</span></p>
+          <p>&nbsp;&nbsp;<span className="text-emerald-400">UPDATE</span> tickets <span className="text-emerald-400">SET</span> status = 'IN_PROGRESS', assigned_expert_id = 'usr-expert-1';</p>
+          <p><span className="text-emerald-400">COMMIT;</span></p>
         </div>
 
         <div className="flex items-center justify-between pt-2">
@@ -125,7 +125,7 @@ export const Features: React.FC = () => {
               switchRole('CLIENT');
               navigate('/client/raise-query');
             }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
           >
             <span>Test Live Ticket Flow</span>
             <ArrowRight className="w-3.5 h-3.5" />

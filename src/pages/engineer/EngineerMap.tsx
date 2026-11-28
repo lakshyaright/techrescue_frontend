@@ -82,7 +82,7 @@ export const EngineerMap: React.FC = () => {
                   onClick={() => setSelectedHub(h)}
                   className={`p-4 rounded-xl border text-xs cursor-pointer transition-all ${
                     isSelected
-                      ? 'border-blue-600 bg-blue-50/40 shadow-xs'
+                      ? 'border-emerald-600 bg-emerald-50/40 shadow-xs'
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
@@ -93,8 +93,8 @@ export const EngineerMap: React.FC = () => {
                   <p className="text-slate-500 text-[11px] mb-2">{h.address}</p>
 
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
-                    <span className="flex items-center gap-1 font-semibold text-blue-700">
-                      <Radio className="w-3 h-3 text-blue-600" />
+                    <span className="flex items-center gap-1 font-semibold text-emerald-700">
+                      <Radio className="w-3 h-3 text-emerald-600" />
                       <span>{h.status}</span>
                     </span>
                     <span className="text-slate-600 font-mono">
@@ -108,7 +108,7 @@ export const EngineerMap: React.FC = () => {
         </div>
 
         {/* Selected Hub Interactive Radar / Proximity Map View */}
-        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-2xs p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 rounded-xl card-3d-static p-6 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -121,32 +121,32 @@ export const EngineerMap: React.FC = () => {
             </div>
 
             {/* Stylized SVG Map Radar Graphic */}
-            <div className="w-full h-56 bg-slate-950 rounded-xl relative overflow-hidden flex items-center justify-center p-4 border border-slate-800">
+            <div className="w-full h-56 panel-3d-green relative overflow-hidden flex items-center justify-center p-4">
               {/* Radial Circles */}
-              <div className="absolute w-44 h-44 rounded-full border border-blue-500/20" />
-              <div className="absolute w-32 h-32 rounded-full border border-blue-500/30" />
-              <div className="absolute w-20 h-20 rounded-full border border-blue-500/40 animate-pulse" />
+              <div className="absolute w-44 h-44 rounded-full border border-white/20" />
+              <div className="absolute w-32 h-32 rounded-full border border-white/30" />
+              <div className="absolute w-20 h-20 rounded-full border border-white/45" />
 
               {/* Grid Lines */}
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:24px_24px] opacity-30" />
+              <div className="absolute inset-0 bg-arch-grid-green opacity-60" />
 
               {/* Central Pin */}
               <div className="relative z-10 flex flex-col items-center">
-                <div className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg ring-4 ring-rose-500/20 animate-bounce">
+                <div className="w-9 h-9 rounded-full bg-white text-[#047857] flex items-center justify-center shadow-lg ring-4 ring-white/25">
                   <MapPin className="w-4 h-4" />
                 </div>
-                <span className="text-[11px] font-mono text-white font-bold mt-1 bg-slate-900/90 px-2 py-0.5 rounded-sm border border-slate-700">
+                <span className="text-[11px] font-mono text-white font-bold mt-2 bg-[#064E3B]/80 px-2.5 py-0.5 rounded-md border border-white/20">
                   {selectedHub.lat}° N, {selectedHub.lng}° E
                 </span>
               </div>
 
               {/* Dispatch Tech Dots */}
-              <div className="absolute top-10 left-16 flex items-center gap-1 text-[10px] text-blue-400 font-mono">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <div className="absolute top-10 left-16 flex items-center gap-1.5 text-[10px] text-white font-mono">
+                <span className="w-2 h-2 rounded-full bg-[#A7F3D0]" />
                 <span>Rajesh K. (On Site)</span>
               </div>
-              <div className="absolute bottom-10 right-20 flex items-center gap-1 text-[10px] text-blue-400 font-mono">
-                <span className="w-2 h-2 rounded-full bg-blue-400" />
+              <div className="absolute bottom-10 right-20 flex items-center gap-1.5 text-[10px] text-white/90 font-mono">
+                <span className="w-2 h-2 rounded-full bg-white" />
                 <span>Amit V. (Standby)</span>
               </div>
             </div>
@@ -169,14 +169,14 @@ export const EngineerMap: React.FC = () => {
           </div>
 
           {selectedHub.activeIncidentId && (
-            <div className="p-3 bg-blue-50 rounded-xl border border-blue-200 flex items-center justify-between text-xs">
+            <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between text-xs">
               <div>
-                <span className="font-bold text-blue-900 block">Incident Active at Facility:</span>
+                <span className="font-bold text-emerald-900 block">Incident Active at Facility:</span>
                 <span className="font-mono text-slate-700">{selectedHub.activeIncidentNumber}</span>
               </div>
               <button
                 onClick={() => navigate(`/client/query/${selectedHub.activeIncidentId}`)}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold flex items-center gap-1"
+                className="px-3 py-1.5 btn-3d-green rounded-lg font-semibold flex items-center gap-1"
               >
                 <span>Inspect Ticket</span>
                 <ArrowRight className="w-3.5 h-3.5" />

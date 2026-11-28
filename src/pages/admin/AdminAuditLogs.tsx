@@ -42,12 +42,12 @@ export const AdminAuditLogs: React.FC = () => {
             placeholder="Search audit trail by actor, IP, ticket ID, or event type..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500"
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="rounded-xl card-3d-static overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
@@ -74,7 +74,7 @@ export const AdminAuditLogs: React.FC = () => {
                       {log.userRole}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-semibold text-blue-700 whitespace-nowrap font-sans">
+                  <td className="py-3 px-4 font-semibold text-emerald-700 whitespace-nowrap font-sans">
                     {log.action}
                   </td>
                   <td className="py-3 px-4 text-slate-700 whitespace-nowrap">

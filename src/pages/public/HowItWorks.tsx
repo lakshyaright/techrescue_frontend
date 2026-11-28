@@ -84,7 +84,7 @@ export const HowItWorks: React.FC = () => {
   return (
     <div className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-semibold text-blue-600 uppercase tracking-widest">
+        <span className="text-xs font-semibold text-emerald-600 uppercase tracking-widest">
           Platform Mechanics
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
@@ -104,7 +104,7 @@ export const HowItWorks: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Building2 className="w-4 h-4 text-blue-600" />
+            <Building2 className="w-4 h-4 text-emerald-600" />
             <span>For Clients</span>
           </button>
 
@@ -116,7 +116,7 @@ export const HowItWorks: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Laptop className="w-4 h-4 text-blue-600" />
+            <Laptop className="w-4 h-4 text-emerald-600" />
             <span>For Remote Experts</span>
           </button>
 
@@ -128,7 +128,7 @@ export const HowItWorks: React.FC = () => {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Wrench className="w-4 h-4 text-blue-600" />
+            <Wrench className="w-4 h-4 text-emerald-600" />
             <span>For Field Engineers</span>
           </button>
         </div>
@@ -139,10 +139,10 @@ export const HowItWorks: React.FC = () => {
         {currentSteps.map((s, idx) => (
           <div
             key={idx}
-            className="p-6 rounded-xl border border-slate-200 bg-white shadow-2xs space-y-3 relative flex flex-col justify-between"
+            className="p-6 rounded-xl card-3d-static space-y-3 relative flex flex-col justify-between"
           >
             <div>
-              <span className="font-mono text-3xl font-extrabold text-blue-600/80 block mb-2">
+              <span className="font-mono text-3xl font-extrabold text-emerald-600/80 block mb-2">
                 {s.num}
               </span>
               <h3 className="text-base font-semibold text-slate-900 mb-1">{s.title}</h3>
@@ -165,7 +165,7 @@ export const HowItWorks: React.FC = () => {
             else if (activeRoleTab === 'EXPERT') navigate('/expert/dashboard');
             else navigate('/engineer/dashboard');
           }}
-          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
         >
           <span>Experience {activeRoleTab} Console</span>
           <ArrowRight className="w-4 h-4" />

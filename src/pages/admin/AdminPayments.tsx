@@ -27,10 +27,10 @@ export const AdminPayments: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-amber-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Total Escrow in Custody</span>
-            <ShieldCheck className="w-4 h-4 text-amber-500" />
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
             ₹{totalHeld.toLocaleString()}.00
@@ -40,7 +40,7 @@ export const AdminPayments: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div className="p-5 rounded-xl card-3d-static">
           <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Total Disbursed to Date</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -53,12 +53,12 @@ export const AdminPayments: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-blue-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">TechRescue Platform Margin (10%)</span>
-            <TrendingUp className="w-4 h-4 text-blue-600" />
+            <TrendingUp className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="font-mono text-2xl font-bold text-blue-700 tabular-nums">
+          <div className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
             ₹{totalPlatformFees.toLocaleString()}.00
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
@@ -67,7 +67,7 @@ export const AdminPayments: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="rounded-xl card-3d-static overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Platform Financial Audit Trail</h3>
           <span className="text-xs font-mono text-slate-400">{payments.length} Transactions</span>
@@ -96,7 +96,7 @@ export const AdminPayments: React.FC = () => {
                   <td className="py-3 px-4 font-mono font-bold text-slate-900 tabular-nums">
                     ₹{p.amount.toLocaleString()}.00
                   </td>
-                  <td className="py-3 px-4 font-mono text-blue-600 tabular-nums">
+                  <td className="py-3 px-4 font-mono text-emerald-600 tabular-nums">
                     ₹{p.platformFee.toLocaleString()}.00
                   </td>
                   <td className="py-3 px-4 font-mono text-emerald-700 tabular-nums">
@@ -106,13 +106,13 @@ export const AdminPayments: React.FC = () => {
                     {p.status === 'RELEASED' ? (
                       <span className="text-emerald-700 font-medium">Released</span>
                     ) : (
-                      <span className="text-amber-700 font-medium">Held in Custody</span>
+                      <span className="text-emerald-700 font-medium">Held in Custody</span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => alert(`Reviewing escrow ledger ${p.invoiceNumber}`)}
-                      className="text-xs text-blue-600 hover:text-blue-800 font-semibold"
+                      className="text-xs text-emerald-600 hover:text-emerald-800 font-semibold"
                     >
                       Inspect
                     </button>

@@ -7,37 +7,37 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' }) => {
-  // Zero-pill discipline: crisp unboxed typographic indicators with static geometric markers (no pulsing dots)
+  // Disciplined monochrome emerald + charcoal-slate palette (zero rainbow clutter)
   const config: Record<TicketStatus, { label: string; textClass: string; markerClass: string }> = {
     OPEN: {
       label: 'Open',
-      textClass: 'text-[#B45309]',
-      markerClass: 'bg-[#D97706]'
+      textClass: 'text-[#111C17]',
+      markerClass: 'bg-[#111C17]'
     },
     ASSIGNED: {
       label: 'Assigned',
-      textClass: 'text-[#1E40AF]',
-      markerClass: 'bg-[#1E40AF]'
+      textClass: 'text-[#047857]',
+      markerClass: 'bg-[#10B981]'
     },
     IN_PROGRESS: {
       label: 'In Progress',
-      textClass: 'text-[#0369A1]',
-      markerClass: 'bg-[#0284C7]'
+      textClass: 'text-[#059669]',
+      markerClass: 'bg-[#059669]'
     },
     TRAVELING: {
       label: 'En Route',
-      textClass: 'text-[#4338CA]',
-      markerClass: 'bg-[#4F46E5]'
+      textClass: 'text-[#047857]',
+      markerClass: 'bg-[#34D399]'
     },
     ON_SITE: {
       label: 'On-Site',
-      textClass: 'text-[#6D28D9]',
-      markerClass: 'bg-[#7C3AED]'
+      textClass: 'text-[#065F46]',
+      markerClass: 'bg-[#047857]'
     },
     WAITING_FOR_CLIENT: {
       label: 'Awaiting Client',
-      textClass: 'text-[#C2410C]',
-      markerClass: 'bg-[#EA580C]'
+      textClass: 'text-[#52645B]',
+      markerClass: 'bg-[#7A8F84]'
     },
     RESOLVED: {
       label: 'Resolved',
@@ -46,20 +46,20 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
     },
     CLIENT_CONFIRMED: {
       label: 'Confirmed',
-      textClass: 'text-[#0F766E]',
-      markerClass: 'bg-[#0D9488]'
+      textClass: 'text-[#065F46]',
+      markerClass: 'bg-[#047857]'
     },
     CLOSED: {
       label: 'Closed',
-      textClass: 'text-slate-600',
-      markerClass: 'bg-slate-400'
+      textClass: 'text-[#64756D]',
+      markerClass: 'bg-[#94A59C]'
     }
   };
 
   const current = config[status] || {
     label: status,
-    textClass: 'text-slate-600',
-    markerClass: 'bg-slate-400'
+    textClass: 'text-[#52645B]',
+    markerClass: 'bg-[#94A59C]'
   };
 
   return (
@@ -80,26 +80,26 @@ interface PriorityBadgeProps {
 }
 
 export const PriorityBadge: React.FC<PriorityBadgeProps> = ({ priority, size = 'md' }) => {
-  const config: Record<TicketPriority, { label: string; code: string; textClass: string }> = {
+  const config: Record<PriorityBadgeProps['priority'], { label: string; code: string; textClass: string }> = {
     CRITICAL: {
       label: 'Critical',
       code: 'P1',
-      textClass: 'text-[#BE123C] font-semibold'
+      textClass: 'text-[#111C17] font-bold'
     },
     HIGH: {
       label: 'High',
       code: 'P2',
-      textClass: 'text-[#B45309] font-semibold'
+      textClass: 'text-[#047857] font-semibold'
     },
     MEDIUM: {
       label: 'Medium',
       code: 'P3',
-      textClass: 'text-slate-700 font-medium'
+      textClass: 'text-[#52645B] font-medium'
     },
     LOW: {
       label: 'Low',
       code: 'P4',
-      textClass: 'text-slate-500 font-normal'
+      textClass: 'text-[#7A8F84] font-normal'
     }
   };
 
@@ -111,7 +111,9 @@ export const PriorityBadge: React.FC<PriorityBadgeProps> = ({ priority, size = '
         size === 'sm' ? 'text-xs' : 'text-xs md:text-[13px]'
       } ${item.textClass}`}
     >
-      <span className="font-mono text-[10px] tracking-tight opacity-85">{item.code}</span>
+      <span className="font-mono text-[10px] tracking-tight px-1 py-0.5 rounded-xs bg-[#EDF3EF] text-[#047857] font-semibold">
+        {item.code}
+      </span>
       <span>{item.label}</span>
     </span>
   );

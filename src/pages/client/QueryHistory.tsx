@@ -82,16 +82,15 @@ export const QueryHistory: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E2E5EB]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#DCE5DF]">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 block mb-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#059669] font-semibold block mb-1">
             Live Registry · {tickets.length} Records
           </span>
-          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">
+          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#111C17]">
             Query & Incident History
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#52645B] mt-1">
             Complete audit ledger of technical incidents (INC) and service requests (SER)
           </p>
         </div>
@@ -100,16 +99,16 @@ export const QueryHistory: React.FC = () => {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#D4D9E2] text-xs font-semibold text-slate-700 bg-white hover:border-[#0F172A] transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg btn-3d-white text-xs font-semibold cursor-pointer disabled:opacity-50"
             title="Reload from PostgreSQL"
           >
-            <RotateCcw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#1E40AF]' : ''}`} />
+            <RotateCcw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#059669]' : ''}`} />
             <span>{isRefreshing ? 'Refreshing...' : 'Sync History'}</span>
           </button>
 
           <button
             onClick={exportCSV}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#D4D9E2] text-[#0F172A] bg-white hover:border-[#0F172A] text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg btn-3d-white text-xs font-semibold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -117,7 +116,7 @@ export const QueryHistory: React.FC = () => {
 
           <button
             onClick={() => navigate('/client/raise-query')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#1E40AF] hover:bg-[#1E3A8A] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-3d-green text-xs font-semibold cursor-pointer"
           >
             <PlusCircle className="w-3.5 h-3.5" />
             <span>Raise Query</span>
@@ -125,20 +124,17 @@ export const QueryHistory: React.FC = () => {
         </div>
       </div>
 
-      {/* Unified Filter & Table Frame */}
-      <div className="bg-white rounded-lg border border-[#E2E5EB] overflow-hidden">
-        <div className="p-4 border-b border-[#E2E5EB] bg-[#F9FAFB] space-y-3 text-xs">
+      <div className="card-3d-static rounded-xl overflow-hidden">
+        <div className="p-4 border-b border-[#DCE5DF] bg-[#F4F7F5]/80 space-y-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] font-medium text-slate-400 uppercase tracking-wider mr-1">
+            <span className="font-mono text-[10px] font-medium text-[#7A8F84] uppercase tracking-wider mr-1">
               Class
             </span>
             <button
               type="button"
               onClick={() => setTicketTypeFilter('ALL')}
-              className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-                ticketTypeFilter === 'ALL'
-                  ? 'bg-[#0C1017] text-white'
-                  : 'bg-white border border-[#E2E5EB] text-slate-600 hover:text-[#0F172A]'
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                ticketTypeFilter === 'ALL' ? 'btn-3d-green' : 'btn-3d-white'
               }`}
             >
               All ({tickets.length})
@@ -146,10 +142,8 @@ export const QueryHistory: React.FC = () => {
             <button
               type="button"
               onClick={() => setTicketTypeFilter('INC')}
-              className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-                ticketTypeFilter === 'INC'
-                  ? 'bg-[#BE123C] text-white'
-                  : 'bg-white border border-[#E2E5EB] text-[#BE123C] hover:border-[#BE123C]'
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                ticketTypeFilter === 'INC' ? 'btn-3d-green' : 'btn-3d-white'
               }`}
             >
               INC · Incidents ({incCount})
@@ -157,10 +151,8 @@ export const QueryHistory: React.FC = () => {
             <button
               type="button"
               onClick={() => setTicketTypeFilter('SER')}
-              className={`px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-                ticketTypeFilter === 'SER'
-                  ? 'bg-[#1E40AF] text-white'
-                  : 'bg-white border border-[#E2E5EB] text-[#1E40AF] hover:border-[#1E40AF]'
+              className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                ticketTypeFilter === 'SER' ? 'btn-3d-green' : 'btn-3d-white'
               }`}
             >
               SER · Service Requests ({serCount})
@@ -169,20 +161,20 @@ export const QueryHistory: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8F84]" />
               <input
                 type="text"
                 placeholder="Search ticket #, title, category..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full pl-9 pr-3 py-2 rounded-lg input-3d"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white cursor-pointer"
+              className="w-full px-3 py-2 rounded-lg input-3d cursor-pointer"
             >
               <option value="ALL">All Statuses</option>
               <option value="OPEN">Open (Awaiting Claim)</option>
@@ -198,7 +190,7 @@ export const QueryHistory: React.FC = () => {
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white cursor-pointer"
+              className="w-full px-3 py-2 rounded-lg input-3d cursor-pointer"
             >
               <option value="ALL">All Priorities</option>
               <option value="CRITICAL">P1 - Critical</option>
@@ -210,7 +202,7 @@ export const QueryHistory: React.FC = () => {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white cursor-pointer"
+              className="w-full px-3 py-2 rounded-lg input-3d cursor-pointer"
             >
               <option value="ALL">All Categories</option>
               <option value="Cloud Infrastructure">Cloud Infrastructure</option>
@@ -225,7 +217,7 @@ export const QueryHistory: React.FC = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F9FAFB] border-b border-[#E2E5EB] font-mono text-[10px] text-slate-500 uppercase tracking-wider">
+            <thead className="bg-[#F4F7F5]/60 border-b border-[#DCE5DF] font-mono text-[10px] text-[#7A8F84] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 font-medium">Ticket ID</th>
                 <th className="py-3 px-4 font-medium">Issue Summary</th>
@@ -237,34 +229,34 @@ export const QueryHistory: React.FC = () => {
                 <th className="py-3 px-4 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E5EB]">
+            <tbody className="divide-y divide-[#E7EFEA]">
               {filteredTickets.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-14 text-center text-slate-400">
-                    <FileText className="w-7 h-7 text-slate-300 mx-auto mb-2" />
-                    <p className="font-semibold text-slate-700 text-sm">No tickets match the current filters</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                  <td colSpan={8} className="py-14 text-center text-[#7A8F84]">
+                    <FileText className="w-7 h-7 text-[#C7D6CE] mx-auto mb-2" />
+                    <p className="font-semibold text-[#111C17] text-sm">No tickets match the current filters</p>
+                    <p className="text-xs text-[#52645B] mt-0.5">
                       Clear your filters or click "Raise Query" to submit a new INC or SER request.
                     </p>
                   </td>
                 </tr>
               ) : (
                 filteredTickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#F9FAFB] transition-colors">
+                  <tr key={t.id} className="hover:bg-[#F4F7F5]/70 transition-colors">
                     <td className="py-3.5 px-4 font-mono font-semibold whitespace-nowrap">
-                      <span className={t.ticketNumber.startsWith('INC') ? 'text-[#BE123C]' : 'text-[#1E40AF]'}>
+                      <span className={t.ticketNumber.startsWith('INC') ? 'text-[#111C17]' : 'text-[#047857]'}>
                         {t.ticketNumber}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 max-w-xs">
-                      <span className="font-semibold text-[#0F172A] block truncate">{t.title}</span>
-                      <span className="text-[11px] text-slate-500 truncate block mt-0.5">
+                      <span className="font-semibold text-[#111C17] block truncate">{t.title}</span>
+                      <span className="text-[11px] text-[#52645B] truncate block mt-0.5">
                         {t.shortDescription}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
-                      <span className="block font-medium text-[#0F172A]">{t.category}</span>
-                      <span className="text-[10px] text-slate-400">{t.environment}</span>
+                    <td className="py-3.5 px-4 text-[#52645B] whitespace-nowrap">
+                      <span className="block font-medium text-[#111C17]">{t.category}</span>
+                      <span className="text-[10px] text-[#7A8F84]">{t.environment}</span>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <PriorityBadge priority={t.priority} size="sm" />
@@ -272,16 +264,16 @@ export const QueryHistory: React.FC = () => {
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <StatusBadge status={t.status} size="sm" />
                     </td>
-                    <td className="py-3.5 px-4 text-slate-500 font-mono text-[11px] whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 text-[#52645B] font-mono text-[11px] whitespace-nowrap tabular-nums">
                       {new Date(t.slaDeadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </td>
-                    <td className="py-3.5 px-4 font-mono font-semibold text-[#0F172A] text-right whitespace-nowrap tabular-nums">
+                    <td className="py-3.5 px-4 font-mono font-semibold text-[#047857] text-right whitespace-nowrap tabular-nums">
                       ₹{t.estimatedCost.toLocaleString('en-IN')}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <button
                         onClick={() => navigate(`/client/query/${t.id}`)}
-                        className="px-3 py-1.5 rounded-md border border-[#E2E5EB] hover:border-[#1E40AF] text-[#0F172A] hover:text-[#1E40AF] font-semibold text-xs transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg btn-3d-white font-semibold text-xs cursor-pointer"
                       >
                         Inspect
                       </button>

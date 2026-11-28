@@ -35,7 +35,7 @@ export const ClientMessages: React.FC = () => {
         </p>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[600px]">
+      <div className="rounded-xl card-3d-static overflow-hidden grid grid-cols-1 md:grid-cols-12 h-[600px]">
         {/* Left: Ticket Conversation Selector */}
         <div className="md:col-span-4 border-r border-slate-200 flex flex-col bg-slate-50/50">
           <div className="p-3.5 border-b border-slate-200 font-semibold text-xs text-slate-800">
@@ -50,11 +50,11 @@ export const ClientMessages: React.FC = () => {
                   key={t.id}
                   onClick={() => setSelectedTicketId(t.id)}
                   className={`p-3 text-xs cursor-pointer transition-colors ${
-                    isSelected ? 'bg-white border-l-4 border-blue-600' : 'hover:bg-slate-100/60'
+                    isSelected ? 'bg-white border-l-4 border-emerald-600' : 'hover:bg-slate-100/60'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-mono font-bold text-blue-600 text-[11px]">{t.ticketNumber}</span>
+                    <span className="font-mono font-bold text-emerald-600 text-[11px]">{t.ticketNumber}</span>
                     <span className="text-[10px] text-slate-400 font-mono">
                       {new Date(t.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
@@ -87,7 +87,7 @@ export const ClientMessages: React.FC = () => {
                 </div>
                 <button
                   onClick={() => navigate(`/client/query/${currentTicket.id}`)}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-800 flex items-center gap-1"
                 >
                   <span>Workspace</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export const ClientMessages: React.FC = () => {
                       <div
                         className={`max-w-md p-3 rounded-xl text-xs leading-relaxed ${
                           isMe
-                            ? 'bg-blue-600 text-white rounded-br-xs'
+                            ? 'bg-emerald-600 text-white rounded-br-xs'
                             : 'bg-slate-100 text-slate-800 rounded-bl-xs'
                         }`}
                       >
@@ -128,12 +128,12 @@ export const ClientMessages: React.FC = () => {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Transmit message to specialist..."
-                  className="flex-1 text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="flex-1 text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
                 <button
                   type="submit"
                   disabled={!inputText.trim()}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-4 py-2 btn-3d-green rounded-lg text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <span>Send</span>
                   <Send className="w-3.5 h-3.5" />

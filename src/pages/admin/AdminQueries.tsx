@@ -76,12 +76,12 @@ export const AdminQueries: React.FC = () => {
             placeholder="Search all enterprise tickets by ID, client, or symptoms..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500"
           />
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="rounded-xl card-3d-static overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
@@ -100,7 +100,7 @@ export const AdminQueries: React.FC = () => {
               {filteredTickets.map((t) => (
                 <tr key={t.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3 px-4">
-                    <span className="font-mono font-bold text-blue-600 block">{t.ticketNumber}</span>
+                    <span className="font-mono font-bold text-emerald-600 block">{t.ticketNumber}</span>
                     <span className="text-slate-800 font-medium truncate max-w-xs block">{t.title}</span>
                   </td>
                   <td className="py-3 px-4 text-slate-700 font-medium whitespace-nowrap">
@@ -113,7 +113,7 @@ export const AdminQueries: React.FC = () => {
                     <StatusBadge status={t.status} size="sm" />
                   </td>
                   <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
-                    {t.assignedExpertName || <span className="text-amber-600 italic">Unassigned</span>}
+                    {t.assignedExpertName || <span className="text-emerald-600 italic">Unassigned</span>}
                   </td>
                   <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
                     {t.assignedEngineerName || <span className="text-slate-400 italic">None</span>}
@@ -124,7 +124,7 @@ export const AdminQueries: React.FC = () => {
                   <td className="py-3 px-4 text-right whitespace-nowrap space-x-2">
                     <button
                       onClick={() => handleOpenOverride(t)}
-                      className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-[11px] font-semibold"
+                      className="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-md text-[11px] font-semibold"
                     >
                       Override
                     </button>
@@ -233,7 +233,7 @@ export const AdminQueries: React.FC = () => {
               </button>
               <button
                 onClick={handleSaveOverride}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
+                className="px-4 py-2 btn-3d-green rounded-lg font-semibold"
               >
                 Apply Supervisory Override
               </button>

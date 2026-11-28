@@ -126,27 +126,26 @@ export const RaiseQuery: React.FC = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header & Stepper */}
-      <div className="border-b border-[#E2E5EB] pb-5 space-y-5">
+      <div className="border-b border-[#DCE5DF] pb-5 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1E40AF] font-medium block mb-1">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#059669] font-semibold block mb-1">
               ITIL Intake Protocol
             </span>
-            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">
+            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#111C17]">
               Raise IT Ticket & Incident Intake
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-[#52645B] mt-1">
               Structured INC / SER classification with deterministic SLA computation and escrow vault protection
             </p>
           </div>
-          <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
+          <span className="font-mono text-xs font-semibold text-[#52645B] tabular-nums">
             STEP 0{step} / 03
           </span>
         </div>
 
-        {/* Hairline 3-Segment Stepper */}
-        <div className="grid grid-cols-3 border border-[#E2E5EB] rounded-lg divide-x divide-[#E2E5EB] bg-white overflow-hidden text-xs">
+        {/* 3-Segment Emerald Stepper */}
+        <div className="grid grid-cols-3 card-3d-static rounded-xl divide-x divide-[#DCE5DF] overflow-hidden text-xs">
           {[
             { num: 1, title: 'Classification & Asset' },
             { num: 2, title: 'Diagnostic Scope' },
@@ -156,10 +155,10 @@ export const RaiseQuery: React.FC = () => {
               key={s.num}
               className={`px-3.5 py-3 flex items-center gap-2.5 ${
                 step === s.num
-                  ? 'bg-[#0C1017] text-white font-semibold'
+                  ? 'bg-[#059669] text-white font-semibold'
                   : step > s.num
-                  ? 'bg-[#F9FAFB] text-[#047857] font-semibold'
-                  : 'text-slate-400'
+                  ? 'bg-[#ECFDF5] text-[#047857] font-semibold'
+                  : 'text-[#7A8F84]'
               }`}
             >
               <span className="font-mono text-[11px]">0{s.num}</span>
@@ -170,7 +169,7 @@ export const RaiseQuery: React.FC = () => {
       </div>
 
       {submitError && (
-        <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-lg text-[#BE123C] text-xs flex items-center gap-2.5">
+        <div className="p-3.5 bg-[#F4F7F5] border border-[#111C17]/25 rounded-xl text-[#111C17] text-xs flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{submitError}</span>
         </div>
@@ -178,34 +177,34 @@ export const RaiseQuery: React.FC = () => {
 
       {/* STEP 1 */}
       {step === 1 && (
-        <div className="bg-white p-6 sm:p-7 rounded-lg border border-[#E2E5EB] space-y-6">
+        <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-6">
           <div>
-            <label className="block font-mono text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
+            <label className="block font-mono text-[11px] font-semibold text-[#7A8F84] uppercase tracking-wider mb-2.5">
               Ticket Classification
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <button
                 type="button"
                 onClick={() => setTicketType('INC')}
-                className={`p-4 rounded-lg border text-left transition-colors cursor-pointer ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   ticketType === 'INC'
-                    ? 'border-[#BE123C] bg-[#FFF1F2]/60 text-[#0F172A]'
-                    : 'border-[#E2E5EB] hover:border-slate-400 bg-white text-slate-700'
+                    ? 'border-[#059669] bg-[#ECFDF5] shadow-[0_3px_0_#A7F3D0] text-[#111C17]'
+                    : 'card-3d text-[#52645B]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-xs bg-[#BE123C] text-white font-mono text-[11px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-xs bg-[#047857] text-white font-mono text-[11px] font-semibold">
                       INC
                     </span>
-                    <span className="font-display font-bold text-sm">Incident (Break / Fix)</span>
+                    <span className="font-display font-bold text-sm text-[#111C17]">Incident (Break / Fix)</span>
                   </div>
-                  {ticketType === 'INC' && <CheckCircle2 className="w-4 h-4 text-[#BE123C]" />}
+                  {ticketType === 'INC' && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-[#52645B] leading-relaxed">
                   Unplanned service disruption, production outage, latency spike, or network failure.
                 </p>
-                <div className="mt-2.5 font-mono text-[10px] text-[#BE123C] font-medium">
+                <div className="mt-2.5 font-mono text-[10px] text-[#047857] font-semibold">
                   Prefix: INC-2026-XXXX · Rapid 2–4h SLA
                 </div>
               </button>
@@ -213,25 +212,25 @@ export const RaiseQuery: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setTicketType('SER')}
-                className={`p-4 rounded-lg border text-left transition-colors cursor-pointer ${
+                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
                   ticketType === 'SER'
-                    ? 'border-[#1E40AF] bg-[#EFF6FF]/70 text-[#0F172A]'
-                    : 'border-[#E2E5EB] hover:border-slate-400 bg-white text-slate-700'
+                    ? 'border-[#059669] bg-[#ECFDF5] shadow-[0_3px_0_#A7F3D0] text-[#111C17]'
+                    : 'card-3d text-[#52645B]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-xs bg-[#1E40AF] text-white font-mono text-[11px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-xs bg-[#059669] text-white font-mono text-[11px] font-semibold">
                       SER
                     </span>
-                    <span className="font-display font-bold text-sm">Service Request</span>
+                    <span className="font-display font-bold text-sm text-[#111C17]">Service Request</span>
                   </div>
-                  {ticketType === 'SER' && <CheckCircle2 className="w-4 h-4 text-[#1E40AF]" />}
+                  {ticketType === 'SER' && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-[#52645B] leading-relaxed">
                   Planned provisioning, cloud VM rollout, access change, migration, or TLS setup.
                 </p>
-                <div className="mt-2.5 font-mono text-[10px] text-[#1E40AF] font-medium">
+                <div className="mt-2.5 font-mono text-[10px] text-[#047857] font-semibold">
                   Prefix: SER-2026-XXXX · Standard 24h SLA
                 </div>
               </button>
@@ -239,8 +238,8 @@ export const RaiseQuery: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-              Ticket Summary / Title <span className="text-[#BE123C]">*</span>
+            <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
+              Ticket Summary / Title <span className="text-[#059669]">*</span>
             </label>
             <input
               type="text"
@@ -252,13 +251,13 @@ export const RaiseQuery: React.FC = () => {
                   ? 'e.g. Production Redis Cluster failover stalled during peak traffic'
                   : 'e.g. Provision staging Kubernetes ingress controller with TLS'
               }
-              className="w-full px-3.5 py-2.5 text-[13px] rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF]"
+              className="w-full px-3.5 py-2.5 text-[13px] rounded-lg input-3d"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Target Host / IP / Cluster ARN
               </label>
               <input
@@ -266,18 +265,18 @@ export const RaiseQuery: React.FC = () => {
                 value={targetAsset}
                 onChange={(e) => setTargetAsset(e.target.value)}
                 placeholder="e.g. 10.20.14.88 / prod-db-replica-01"
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] font-mono"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d font-mono"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Cloud Region / Datacenter Facility
               </label>
               <select
                 value={datacenterRegion}
                 onChange={(e) => setDatacenterRegion(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               >
                 <option value="AWS ap-south-1 (Mumbai)">AWS ap-south-1 (Mumbai)</option>
                 <option value="Azure Central India (Pune)">Azure Central India (Pune)</option>
@@ -291,13 +290,13 @@ export const RaiseQuery: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Infrastructure Domain
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               >
                 <option value="Cloud Infrastructure">Cloud Infrastructure</option>
                 <option value="Network & Firewall">Network & Firewall</option>
@@ -309,7 +308,7 @@ export const RaiseQuery: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Component Subcategory
               </label>
               <input
@@ -317,17 +316,17 @@ export const RaiseQuery: React.FC = () => {
                 value={subcategory}
                 onChange={(e) => setSubcategory(e.target.value)}
                 placeholder="e.g. BGP Routing, Docker Ingress, TLS Handshake"
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF]"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               />
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E2E5EB] flex justify-end">
+          <div className="pt-4 border-t border-[#E4ECE7] flex justify-end">
             <button
               type="button"
               disabled={!title.trim()}
               onClick={() => setStep(2)}
-              className="px-5 py-2.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 btn-3d-green rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <span>Next: Diagnostic Scope</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -338,16 +337,16 @@ export const RaiseQuery: React.FC = () => {
 
       {/* STEP 2 */}
       {step === 2 && (
-        <div className="bg-white p-6 sm:p-7 rounded-lg border border-[#E2E5EB] space-y-6">
+        <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Execution Environment
               </label>
               <select
                 value={environment}
                 onChange={(e) => setEnvironment(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               >
                 <option value="Azure Cloud">Azure Cloud (Enterprise Tenant)</option>
                 <option value="AWS Enterprise">AWS Enterprise (Multi-Account Org)</option>
@@ -358,13 +357,13 @@ export const RaiseQuery: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Target Specialist Group
               </label>
               <select
                 value={assignmentGroup}
                 onChange={(e) => setAssignmentGroup(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               >
                 <option value="Cloud Operations">Cloud Operations & SRE</option>
                 <option value="Network Infrastructure">Network Infrastructure & BGP</option>
@@ -375,8 +374,8 @@ export const RaiseQuery: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
-              Concise Problem Statement <span className="text-[#BE123C]">*</span>
+            <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
+              Concise Problem Statement <span className="text-[#059669]">*</span>
             </label>
             <input
               type="text"
@@ -384,12 +383,12 @@ export const RaiseQuery: React.FC = () => {
               value={shortDescription}
               onChange={(e) => setShortDescription(e.target.value)}
               placeholder="e.g. Ingress gateway dropping 30% of incoming TCP packets on Port 443"
-              className="w-full px-3.5 py-2.5 text-[13px] rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF]"
+              className="w-full px-3.5 py-2.5 text-[13px] rounded-lg input-3d"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+            <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
               Diagnostic Trace, Error Codes & Repro Steps
             </label>
             <textarea
@@ -397,12 +396,12 @@ export const RaiseQuery: React.FC = () => {
               value={detailedDescription}
               onChange={(e) => setDetailedDescription(e.target.value)}
               placeholder="Paste stack traces, syslog lines, traceroute snippets, or error outputs..."
-              className="w-full px-3.5 py-2.5 text-xs font-mono rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF]"
+              className="w-full px-3.5 py-2.5 text-xs font-mono rounded-lg input-3d"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#0F172A]">
+            <label className="block text-xs font-semibold text-[#111C17]">
               Reference Diagnostic Artifacts (pcap, syslog, topology)
             </label>
             <div className="flex gap-2 text-xs">
@@ -411,12 +410,12 @@ export const RaiseQuery: React.FC = () => {
                 value={simulatedFile}
                 onChange={(e) => setSimulatedFile(e.target.value)}
                 placeholder="e.g. gateway_error.log, tcpdump.pcap"
-                className="flex-1 px-3.5 py-2 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF]"
+                className="flex-1 px-3.5 py-2 rounded-lg input-3d"
               />
               <button
                 type="button"
                 onClick={handleAddAttachment}
-                className="px-4 py-2 bg-[#0C1017] hover:bg-slate-800 text-white font-semibold rounded-md shrink-0 cursor-pointer text-xs"
+                className="px-4 py-2 btn-3d-white font-semibold rounded-lg shrink-0 cursor-pointer text-xs"
               >
                 Attach
               </button>
@@ -425,10 +424,10 @@ export const RaiseQuery: React.FC = () => {
             {attachments.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {attachments.map((att) => (
-                  <div key={att.id} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F5F6F8] border border-[#E2E5EB] rounded-md text-xs font-mono text-[#0F172A]">
-                    <FileText className="w-3.5 h-3.5 text-[#1E40AF]" />
+                  <div key={att.id} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#ECFDF5] border border-[#C6EBD9] rounded-lg text-xs font-mono text-[#065F46]">
+                    <FileText className="w-3.5 h-3.5 text-[#059669]" />
                     <span>{att.name}</span>
-                    <button type="button" onClick={() => handleRemoveAttachment(att.id)} className="text-slate-400 hover:text-[#BE123C] cursor-pointer">
+                    <button type="button" onClick={() => handleRemoveAttachment(att.id)} className="text-[#52645B] hover:text-[#111C17] cursor-pointer">
                       <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
@@ -437,11 +436,11 @@ export const RaiseQuery: React.FC = () => {
             )}
           </div>
 
-          <div className="pt-4 border-t border-[#E2E5EB] flex justify-between">
+          <div className="pt-4 border-t border-[#E4ECE7] flex justify-between">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="px-4 py-2.5 border border-[#D4D9E2] text-[#0F172A] rounded-md text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[#0F172A] cursor-pointer"
+              className="px-4 py-2.5 btn-3d-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
@@ -450,7 +449,7 @@ export const RaiseQuery: React.FC = () => {
               type="button"
               disabled={!shortDescription.trim()}
               onClick={() => setStep(3)}
-              className="px-5 py-2.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 btn-3d-green rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <span>Next: SLA & Escrow</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -461,16 +460,16 @@ export const RaiseQuery: React.FC = () => {
 
       {/* STEP 3 */}
       {step === 3 && (
-        <div className="bg-white p-6 sm:p-7 rounded-lg border border-[#E2E5EB] space-y-6">
+        <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Business Impact
               </label>
               <select
                 value={impact}
                 onChange={(e) => setImpact(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               >
                 <option value="ENTERPRISE">ENTERPRISE — Core Revenue / Data At Risk</option>
                 <option value="HIGH">HIGH — Critical Branch / Cluster Offline</option>
@@ -480,13 +479,13 @@ export const RaiseQuery: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-[#0F172A] mb-1.5">
+              <label className="block font-semibold text-[#111C17] mb-1.5">
                 Urgency Level
               </label>
               <select
                 value={urgency}
                 onChange={(e) => setUrgency(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] bg-white"
+                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
               >
                 <option value="EMERGENCY">EMERGENCY — Complete Production Halt</option>
                 <option value="HIGH">HIGH — Immediate Resolution Required</option>
@@ -496,56 +495,57 @@ export const RaiseQuery: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-lg bg-[#F9FAFB] border border-[#E2E5EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-xl bg-[#F4F7F5] border border-[#DCE5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
-              <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+              <span className="font-mono text-[10px] text-[#7A8F84] uppercase tracking-wider block">
                 Calculated Priority Guarantee
               </span>
               <div className="flex items-center gap-2.5 mt-1">
-                <span className="font-display font-bold text-sm text-[#0F172A]">
+                <span className="font-display font-bold text-sm text-[#111C17]">
                   {ticketType === 'INC' ? 'Incident Severity' : 'Service Priority'}
                 </span>
                 <PriorityBadge priority={priority} />
               </div>
             </div>
             <div className="sm:text-right">
-              <span className="font-semibold text-[#1E40AF] block">{getSlaHours()}</span>
-              <span className="text-[11px] text-slate-500 font-mono">15m initial response lock</span>
+              <span className="font-semibold text-[#047857] block">{getSlaHours()}</span>
+              <span className="text-[11px] text-[#52645B] font-mono">15m initial response lock</span>
             </div>
           </div>
 
-          <div className="p-5 rounded-lg bg-[#0C1017] text-white space-y-2 text-xs">
+          {/* 3D Emerald Escrow Vault Panel */}
+          <div className="p-5 rounded-xl panel-3d-green text-white space-y-2 text-xs">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-100 shrink-0" />
                 <span className="font-display font-bold text-sm">Escrow Vault Hold Estimate</span>
               </div>
-              <span className="font-mono text-xl font-semibold text-emerald-400 tabular-nums">
+              <span className="font-mono text-xl font-semibold text-white tabular-nums">
                 ₹{estimatedCost.toLocaleString('en-IN')}
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-[11px] text-emerald-50/90 leading-relaxed">
               Funds remain protected inside the TechRescue Enterprise Escrow Vault and are disbursed only after you confirm resolution inside the ticket workspace.
             </p>
           </div>
 
-          <label className="p-3.5 bg-[#F9FAFB] rounded-md border border-[#E2E5EB] text-xs flex items-start gap-2.5 cursor-pointer">
+          <label className="p-3.5 bg-[#F4F7F5] rounded-lg border border-[#DCE5DF] text-xs flex items-start gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               checked={termsAccepted}
               onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="mt-0.5 rounded cursor-pointer accent-[#1E40AF]"
+              className="mt-0.5 rounded cursor-pointer accent-[#059669]"
             />
-            <span className="text-slate-700 leading-relaxed">
-              I authorize initiating dispatch for <strong className="text-[#0F172A]">{ticketType} — {title || 'Ticket'}</strong> under Enterprise SLA Terms and Escrow Protection.
+            <span className="text-[#52645B] leading-relaxed">
+              I authorize initiating dispatch for <strong className="text-[#111C17]">{ticketType} — {title || 'Ticket'}</strong> under Enterprise SLA Terms and Escrow Protection.
             </span>
           </label>
 
-          <div className="pt-4 border-t border-[#E2E5EB] flex justify-between">
+          <div className="pt-4 border-t border-[#E4ECE7] flex justify-between">
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="px-4 py-2.5 border border-[#D4D9E2] text-[#0F172A] rounded-md text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[#0F172A] cursor-pointer"
+              className="px-4 py-2.5 btn-3d-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back</span>
@@ -554,7 +554,7 @@ export const RaiseQuery: React.FC = () => {
               type="button"
               disabled={isSubmitting || !termsAccepted}
               onClick={handleFinalSubmit}
-              className="px-6 py-2.5 bg-[#047857] hover:bg-[#065F46] text-white rounded-md text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 btn-3d-green rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

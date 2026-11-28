@@ -23,7 +23,7 @@ export const RecentActivity: React.FC = () => {
           {activityLogs.map((act) => {
             return (
               <div key={act.id} className="relative space-y-1.5">
-                <div className="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-blue-600 border-2 border-white ring-1 ring-slate-200" />
+                <div className="absolute -left-[31px] top-1 w-3 h-3 rounded-full bg-emerald-600 border-2 border-white ring-1 ring-slate-200" />
                 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
@@ -32,7 +32,7 @@ export const RecentActivity: React.FC = () => {
                       {act.userRole}
                     </span>
                     {act.ticketNumber && (
-                      <span className="font-mono text-blue-600 font-semibold">
+                      <span className="font-mono text-emerald-600 font-semibold">
                         {act.ticketNumber}
                       </span>
                     )}
@@ -59,7 +59,7 @@ export const RecentActivity: React.FC = () => {
                 {act.queryId && (
                   <button
                     onClick={() => navigate(`/client/query/${act.queryId}`)}
-                    className="text-[11px] text-blue-600 hover:text-blue-800 font-medium pt-0.5 block"
+                    className="text-[11px] text-emerald-600 hover:text-emerald-800 font-medium pt-0.5 block"
                   >
                     View Incident Workspace →
                   </button>

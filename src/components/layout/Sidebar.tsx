@@ -85,32 +85,33 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-[#0C1017]/60 backdrop-blur-[2px] z-40 lg:hidden"
+          className="fixed inset-0 bg-[#111C17]/30 backdrop-blur-[2px] z-40 lg:hidden"
           onClick={onClose}
         />
       )}
 
+      {/* Clean Sculpted White 3D Sidebar (No heavy black block) */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-[#0C1017] text-slate-300 flex flex-col border-r border-[#1C2433] transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-40 w-64 bg-white text-[#111C17] flex flex-col border-r border-[#DCE5DF] shadow-[4px_0_24px_-12px_rgba(17,28,23,0.08)] transition-transform duration-200 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Workspace Brand Lockup */}
-        <div className="h-16 px-5 flex items-center justify-between border-b border-[#1C2433]">
+        {/* Brand Lockup */}
+        <div className="h-16 px-5 flex items-center justify-between border-b border-[#E7EFEA]">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <BrandMark size="sm" variant="cobalt" />
+            <BrandMark size="sm" variant="emerald" />
             <div className="leading-none">
-              <span className="font-display font-bold text-white tracking-tight text-[15px] block">
-                TechRescue
+              <span className="font-display font-bold text-[#111C17] tracking-tight text-[16px] block">
+                Tech<span className="text-[#059669]">Rescue</span>
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block mt-1">
-                {role.toLowerCase()} portal
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#52645B] block mt-1">
+                {role.toLowerCase()} console
               </span>
             </div>
           </Link>
           <button
             onClick={onClose}
-            className="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-md hover:bg-white/5"
+            className="lg:hidden p-1.5 text-[#52645B] hover:text-[#111C17] rounded-md hover:bg-[#F4F7F5]"
             aria-label="Close sidebar"
           >
             <X className="w-4 h-4" />
@@ -119,13 +120,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
         {/* Section Label */}
         <div className="px-5 pt-5 pb-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">
-            Navigation
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7A8F84]">
+            Workspace
           </span>
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 px-3 pb-4 space-y-0.5 overflow-y-auto">
+        <nav className="flex-1 px-3 pb-4 space-y-1 overflow-y-auto">
           {links.map((link) => {
             const Icon = link.icon;
             return (
@@ -136,29 +137,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   if (window.innerWidth < 1024) onClose();
                 }}
                 className={({ isActive }) =>
-                  `group relative flex items-center justify-between px-3 py-2.5 rounded-md text-[13px] font-medium transition-colors ${
+                  `group flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all ${
                     isActive
-                      ? 'bg-[#172133] text-white'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.04]'
+                      ? 'btn-3d-green text-white font-semibold'
+                      : 'text-[#52645B] hover:text-[#047857] hover:bg-[#ECFDF5]/70'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
-                    {isActive && (
-                      <span
-                        className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-xs bg-[#3B82F6]"
-                        aria-hidden="true"
-                      />
-                    )}
                     <div className="flex items-center gap-2.5 truncate">
                       <Icon
                         className={`w-4 h-4 shrink-0 transition-colors ${
                           isActive
-                            ? 'text-[#60A5FA]'
+                            ? 'text-white'
                             : link.highlight
-                            ? 'text-[#60A5FA]/80 group-hover:text-[#60A5FA]'
-                            : 'text-slate-500 group-hover:text-slate-300'
+                            ? 'text-[#059669]'
+                            : 'text-[#7A8F84] group-hover:text-[#059669]'
                         }`}
                       />
                       <span className="truncate">{link.label}</span>
@@ -166,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                     {typeof link.count === 'number' && link.count > 0 && (
                       <span
                         className={`font-mono text-[11px] tabular-nums ${
-                          isActive ? 'text-[#93C5FD]' : 'text-slate-500'
+                          isActive ? 'text-emerald-100' : 'text-[#7A8F84]'
                         }`}
                       >
                         {link.count}
@@ -179,15 +174,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           })}
         </nav>
 
-        {/* Footer SLA Guarantee */}
-        <div className="p-4 border-t border-[#1C2433] bg-[#0A0D13]">
-          <div className="flex items-center gap-2 text-emerald-400 text-xs font-medium mb-1">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>Enterprise SLA Active</span>
+        {/* Soft Mint 3D SLA Guarantee Card */}
+        <div className="p-3.5 border-t border-[#E7EFEA]">
+          <div className="p-3 rounded-lg bg-[#ECFDF5] border border-[#C6EBD9] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+            <div className="flex items-center gap-2 text-[#047857] text-xs font-semibold mb-1">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>Enterprise SLA Active</span>
+            </div>
+            <p className="font-mono text-[10px] text-[#3B6B56] leading-relaxed">
+              15m P1 Triage · Escrow Protected
+            </p>
           </div>
-          <p className="font-mono text-[10px] text-slate-500 leading-relaxed">
-            15m P1 Triage · Escrow Protected
-          </p>
         </div>
       </aside>
     </>

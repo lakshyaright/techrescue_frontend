@@ -8,7 +8,7 @@ export const PortalLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F5F6F8] text-[#0F172A] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F4F7F5] text-[#111C17] flex flex-col font-sans">
       <DemoBanner />
       <div className="flex-1 flex">
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />

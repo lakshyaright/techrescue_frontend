@@ -46,7 +46,7 @@ export const Testimonials: React.FC = () => {
   return (
     <div className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <span className="text-xs font-semibold text-blue-600 uppercase tracking-widest">
+        <span className="text-xs font-semibold text-emerald-600 uppercase tracking-widest">
           Enterprise Proof
         </span>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
@@ -66,18 +66,18 @@ export const Testimonials: React.FC = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-800 tracking-tight flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-blue-600" />
+                  <Building className="w-3.5 h-3.5 text-emerald-600" />
                   {cs.company}
                 </span>
-                <div className="flex items-center text-amber-500">
+                <div className="flex items-center text-emerald-500">
                   {Array.from({ length: cs.rating }).map((_, i) => (
                     <Star key={i} className="w-3.5 h-3.5 fill-current" />
                   ))}
                 </div>
               </div>
 
-              <div className="bg-blue-50/60 p-3 rounded-lg border border-blue-100">
-                <span className="font-mono text-xl font-bold text-blue-700 block tabular-nums">
+              <div className="bg-emerald-50/60 p-3 rounded-lg border border-emerald-100">
+                <span className="font-mono text-xl font-bold text-emerald-700 block tabular-nums">
                   {cs.metric}
                 </span>
                 <span className="text-[11px] text-slate-600 font-medium block mt-0.5">
@@ -105,7 +105,7 @@ export const Testimonials: React.FC = () => {
             switchRole('CLIENT');
             navigate('/client/dashboard');
           }}
-          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors shadow-sm"
         >
           <span>Open Client Console</span>
           <ArrowRight className="w-4 h-4" />

@@ -15,7 +15,7 @@ export const ForgotPassword: React.FC = () => {
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center mx-auto shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-sm">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">
@@ -37,7 +37,7 @@ export const ForgotPassword: React.FC = () => {
               <div className="pt-2">
                 <Link
                   to="/auth/login"
-                  className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                  className="text-xs font-semibold text-emerald-600 hover:underline inline-flex items-center gap-1"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Return to Sign In</span>
@@ -57,7 +57,7 @@ export const ForgotPassword: React.FC = () => {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full text-xs pl-9 pr-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full text-xs pl-9 pr-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
                     placeholder="user@enterprise.com"
                   />
                 </div>
@@ -65,7 +65,7 @@ export const ForgotPassword: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shadow-xs"
+                className="w-full py-2.5 px-4 rounded-lg btn-3d-green font-semibold text-xs transition-colors shadow-xs"
               >
                 Send Password Reset Token
               </button>

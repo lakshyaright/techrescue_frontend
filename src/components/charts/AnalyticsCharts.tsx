@@ -67,22 +67,22 @@ export const DailyTrendChart: React.FC<DailyTrendProps> = ({ tickets: propsTicke
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs">
         <div className="flex items-center gap-5">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-[2px] bg-[#1E40AF] inline-block" />
-            <span className="text-slate-600 font-medium">Raised Queries</span>
+            <span className="w-2.5 h-[2px] bg-[#059669] inline-block" />
+            <span className="text-[#52645B] font-medium">Raised Queries</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-[2px] bg-[#047857] inline-block" />
-            <span className="text-slate-600 font-medium">Resolved</span>
+            <span className="w-2.5 h-[2px] bg-[#64756D] inline-block" />
+            <span className="text-[#52645B] font-medium">Resolved</span>
           </div>
         </div>
         {hoveredIdx !== null ? (
-          <div className="font-mono text-xs text-[#0F172A] tabular-nums">
+          <div className="font-mono text-xs text-[#111C17] tabular-nums">
             {data[hoveredIdx].date}:{' '}
-            <strong className="text-[#1E40AF]">{data[hoveredIdx].queries}</strong> raised ·{' '}
-            <strong className="text-[#047857]">{data[hoveredIdx].resolved}</strong> resolved
+            <strong className="text-[#059669]">{data[hoveredIdx].queries}</strong> raised ·{' '}
+            <strong className="text-[#52645B]">{data[hoveredIdx].resolved}</strong> resolved
           </div>
         ) : (
-          <div className="font-mono text-[11px] text-slate-400 tabular-nums">
+          <div className="font-mono text-[11px] text-[#7A8F84] tabular-nums">
             {tickets.length} total records
           </div>
         )}
@@ -90,44 +90,40 @@ export const DailyTrendChart: React.FC<DailyTrendProps> = ({ tickets: propsTicke
 
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-48 overflow-visible">
         <defs>
-          <linearGradient id="cobaltAreaFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1E40AF" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#1E40AF" stopOpacity="0.0" />
+          <linearGradient id="emeraldAreaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#059669" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#059669" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
-        {/* Horizontal hairline grid */}
         {[0, 0.25, 0.5, 0.75, 1].map((pct, idx) => {
           const y = plotBottom - pct * (plotBottom - padY);
           const val = Math.round(pct * maxVal);
           return (
             <g key={idx}>
-              <line x1={padX} y1={y} x2={width - padX} y2={y} stroke="#E2E5EB" strokeWidth="1" />
-              <text x={padX - 10} y={y + 3} textAnchor="end" className="text-[10px] fill-slate-400 font-mono">
+              <line x1={padX} y1={y} x2={width - padX} y2={y} stroke="#E4ECE7" strokeWidth="1" />
+              <text x={padX - 10} y={y + 3} textAnchor="end" className="text-[10px] fill-[#7A8F84] font-mono">
                 {val}
               </text>
             </g>
           );
         })}
 
-        {/* Hover crosshair */}
         {hoveredIdx !== null && (
           <line
             x1={qCoords[hoveredIdx].x}
             y1={padY}
             x2={qCoords[hoveredIdx].x}
             y2={plotBottom}
-            stroke="#CBD5E1"
+            stroke="#A7C4B5"
             strokeDasharray="3 3"
           />
         )}
 
-        {/* Area & Smooth Curves */}
-        <path d={queriesAreaPath} fill="url(#cobaltAreaFill)" />
-        <path d={queriesPath} fill="none" stroke="#1E40AF" strokeWidth="2.2" strokeLinecap="round" />
-        <path d={resolvedPath} fill="none" stroke="#047857" strokeWidth="1.8" strokeDasharray="4 3" strokeLinecap="round" />
+        <path d={queriesAreaPath} fill="url(#emeraldAreaFill)" />
+        <path d={queriesPath} fill="none" stroke="#059669" strokeWidth="2.4" strokeLinecap="round" />
+        <path d={resolvedPath} fill="none" stroke="#64756D" strokeWidth="1.8" strokeDasharray="4 3" strokeLinecap="round" />
 
-        {/* Interactive Nodes */}
         {data.map((d, i) => {
           const x = qCoords[i].x;
           const yQ = qCoords[i].y;
@@ -142,13 +138,13 @@ export const DailyTrendChart: React.FC<DailyTrendProps> = ({ tickets: propsTicke
               className="cursor-pointer"
             >
               <rect x={x - stepX / 2} y={padY} width={stepX} height={plotBottom - padY} fill="transparent" />
-              <circle cx={x} cy={yR} r={isHovered ? 3.5 : 2.5} fill="#047857" stroke="#ffffff" strokeWidth="1.5" />
-              <circle cx={x} cy={yQ} r={isHovered ? 4.5 : 3} fill="#1E40AF" stroke="#ffffff" strokeWidth="1.5" />
+              <circle cx={x} cy={yR} r={isHovered ? 3.5 : 2.5} fill="#64756D" stroke="#ffffff" strokeWidth="1.5" />
+              <circle cx={x} cy={yQ} r={isHovered ? 5 : 3.2} fill="#059669" stroke="#ffffff" strokeWidth="1.5" />
               <text
                 x={x}
                 y={height - 4}
                 textAnchor="middle"
-                className={`text-[10px] font-mono ${isHovered ? 'fill-[#1E40AF] font-semibold' : 'fill-slate-500'}`}
+                className={`text-[10px] font-mono ${isHovered ? 'fill-[#047857] font-semibold' : 'fill-[#7A8F84]'}`}
               >
                 {d.date}
               </text>
@@ -166,8 +162,8 @@ export const CategoryBreakdownChart: React.FC<{ tickets?: QueryTicket[] }> = ({ 
 
   if (tickets.length === 0) {
     return (
-      <div className="py-10 text-center text-xs text-slate-400">
-        <p className="font-medium text-slate-600 mb-1">No category telemetry yet</p>
+      <div className="py-10 text-center text-xs text-[#7A8F84]">
+        <p className="font-medium text-[#52645B] mb-1">No category telemetry yet</p>
         <p className="text-[11px]">Distribution renders automatically as tickets enter the ledger.</p>
       </div>
     );
@@ -178,13 +174,14 @@ export const CategoryBreakdownChart: React.FC<{ tickets?: QueryTicket[] }> = ({ 
     categoryCounts[t.category] = (categoryCounts[t.category] || 0) + 1;
   });
 
+  // Strict tonal emerald-to-sage progression (no rainbow clutter)
   const barColors = [
-    'bg-[#1E40AF]',
-    'bg-[#0F172A]',
-    'bg-[#0369A1]',
     'bg-[#047857]',
-    'bg-[#B45309]',
-    'bg-[#BE123C]'
+    'bg-[#059669]',
+    'bg-[#10B981]',
+    'bg-[#34D399]',
+    'bg-[#64756D]',
+    'bg-[#94A59C]'
   ];
 
   const categories = Object.entries(categoryCounts)
@@ -201,14 +198,14 @@ export const CategoryBreakdownChart: React.FC<{ tickets?: QueryTicket[] }> = ({ 
       {categories.map((cat, i) => (
         <div key={i} className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#0F172A] truncate pr-3">{cat.name}</span>
-            <span className="font-mono text-slate-500 tabular-nums shrink-0">
-              {cat.count} <span className="text-slate-400">({cat.percentage}%)</span>
+            <span className="font-medium text-[#111C17] truncate pr-3">{cat.name}</span>
+            <span className="font-mono text-[#52645B] tabular-nums shrink-0">
+              {cat.count} <span className="text-[#7A8F84]">({cat.percentage}%)</span>
             </span>
           </div>
-          <div className="h-1.5 w-full bg-[#EBEEF3] rounded-xs overflow-hidden">
+          <div className="h-2 w-full bg-[#EAF1EC] rounded-full overflow-hidden shadow-[inset_0_1px_2px_rgba(17,28,23,0.06)]">
             <div
-              className={`h-full ${cat.color} transition-all duration-500`}
+              className={`h-full ${cat.color} rounded-full transition-all duration-500`}
               style={{ width: `${cat.percentage}%` }}
             />
           </div>
@@ -261,14 +258,14 @@ export const ResolutionSlaMetrics: React.FC<{ tickets?: QueryTicket[] }> = ({ ti
       mttr: mttrText,
       target: t.target,
       adherence,
-      status: adherence >= 95 ? 'text-[#047857]' : adherence >= 80 ? 'text-[#B45309]' : 'text-[#BE123C]',
+      status: adherence >= 90 ? 'text-[#047857]' : 'text-[#52645B]',
       totalCount: tierTickets.length
     };
   });
 
   return (
-    <div className="divide-y divide-[#E2E5EB] text-xs">
-      <div className="grid grid-cols-4 py-2 font-mono text-slate-400 uppercase tracking-wider text-[10px]">
+    <div className="divide-y divide-[#E7EFEA] text-xs">
+      <div className="grid grid-cols-4 py-2 font-mono text-[#7A8F84] uppercase tracking-wider text-[10px]">
         <span>Severity</span>
         <span className="text-right">Live MTTR</span>
         <span className="text-right">SLA Target</span>
@@ -277,11 +274,13 @@ export const ResolutionSlaMetrics: React.FC<{ tickets?: QueryTicket[] }> = ({ ti
       {metrics.map((m, i) => (
         <div key={i} className="grid grid-cols-4 py-3 items-center">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] font-semibold text-slate-500">{m.code}</span>
-            <span className="font-medium text-[#0F172A]">{m.tier}</span>
+            <span className="font-mono text-[10px] font-semibold text-[#047857] bg-[#ECFDF5] px-1.5 py-0.5 rounded-xs">
+              {m.code}
+            </span>
+            <span className="font-medium text-[#111C17]">{m.tier}</span>
           </div>
-          <span className="font-mono text-slate-600 text-right tabular-nums">{m.mttr}</span>
-          <span className="font-mono text-slate-400 text-right tabular-nums">{m.target}</span>
+          <span className="font-mono text-[#52645B] text-right tabular-nums">{m.mttr}</span>
+          <span className="font-mono text-[#7A8F84] text-right tabular-nums">{m.target}</span>
           <span className={`font-mono font-semibold text-right tabular-nums ${m.status}`}>
             {m.totalCount === 0 ? '100%' : `${m.adherence}%`}
           </span>

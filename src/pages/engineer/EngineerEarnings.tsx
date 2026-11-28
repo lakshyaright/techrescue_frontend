@@ -23,7 +23,7 @@ export const EngineerEarnings: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div className="p-5 rounded-xl card-3d-static">
           <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Total Field Compensation</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -36,10 +36,10 @@ export const EngineerEarnings: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-blue-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Hourly Billing Base</span>
-            <Wrench className="w-4 h-4 text-blue-500" />
+            <Wrench className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
             ₹850.00 / hr
@@ -49,22 +49,22 @@ export const EngineerEarnings: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-amber-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Pending Escrow Release</span>
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="font-mono text-2xl font-bold text-amber-700 tabular-nums">
+          <div className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
             ₹3,420.00
           </div>
-          <span className="text-[11px] text-amber-600 mt-1 block">
+          <span className="text-[11px] text-emerald-600 mt-1 block">
             Awaiting client site manager sign-off
           </span>
         </div>
       </div>
 
       {/* Disbursement List */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="rounded-xl card-3d-static overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Field Service Vouchers</h3>
           <span className="text-xs font-mono text-slate-400">{myPayments.length} Vouchers</span>
@@ -87,7 +87,7 @@ export const EngineerEarnings: React.FC = () => {
               {myPayments.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
                   <td className="py-3 px-4 font-mono font-medium text-slate-800">{p.invoiceNumber}</td>
-                  <td className="py-3 px-4 font-mono text-blue-600 font-medium">{p.ticketNumber}</td>
+                  <td className="py-3 px-4 font-mono text-emerald-600 font-medium">{p.ticketNumber}</td>
                   <td className="py-3 px-4 text-slate-800 font-medium">{p.clientName}</td>
                   <td className="py-3 px-4 font-mono font-bold text-emerald-700 tabular-nums">
                     ₹{p.netPayout.toLocaleString()}.00
@@ -99,7 +99,7 @@ export const EngineerEarnings: React.FC = () => {
                         <span>Disbursed</span>
                       </span>
                     ) : (
-                      <span className="text-amber-700 font-medium flex items-center gap-1">
+                      <span className="text-emerald-700 font-medium flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
                         <span>In Escrow</span>
                       </span>
@@ -109,7 +109,7 @@ export const EngineerEarnings: React.FC = () => {
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => alert(`Downloading payment receipt for ${p.invoiceNumber}`)}
-                      className="p-1 text-slate-400 hover:text-blue-600"
+                      className="p-1 text-slate-400 hover:text-emerald-600"
                     >
                       <Download className="w-4 h-4" />
                     </button>

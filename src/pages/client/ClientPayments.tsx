@@ -26,10 +26,10 @@ export const ClientPayments: React.FC = () => {
 
       {/* Escrow Balance Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-amber-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Active Escrow Vault</span>
-            <ShieldCheck className="w-4 h-4 text-amber-500" />
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
             ₹{totalHeld.toLocaleString()}.00
@@ -39,7 +39,7 @@ export const ClientPayments: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div className="p-5 rounded-xl card-3d-static">
           <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Total Disbursed</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -52,10 +52,10 @@ export const ClientPayments: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div className="p-5 rounded-xl card-3d-static">
           <div className="flex items-center justify-between text-slate-600 mb-2">
             <span className="text-xs font-semibold">Payment Method</span>
-            <CreditCard className="w-4 h-4 text-blue-600" />
+            <CreditCard className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-sm font-bold text-slate-900 mt-1">
             Corporate Escrow Credit Line
@@ -67,7 +67,7 @@ export const ClientPayments: React.FC = () => {
       </div>
 
       {/* Transactions Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="rounded-xl card-3d-static overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Payment Transactions & Escrow History</h3>
           <span className="text-xs font-mono text-slate-400">{payments.length} Records</span>
@@ -93,7 +93,7 @@ export const ClientPayments: React.FC = () => {
                   <td className="py-3 px-4 font-mono font-medium text-slate-800">
                     {p.invoiceNumber}
                   </td>
-                  <td className="py-3 px-4 font-mono text-blue-600 font-medium">
+                  <td className="py-3 px-4 font-mono text-emerald-600 font-medium">
                     {p.ticketNumber}
                   </td>
                   <td className="py-3 px-4 text-slate-800 font-medium">
@@ -112,7 +112,7 @@ export const ClientPayments: React.FC = () => {
                         <span>Released</span>
                       </span>
                     ) : (
-                      <span className="text-amber-700 font-medium flex items-center gap-1">
+                      <span className="text-emerald-700 font-medium flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Held in Escrow</span>
                       </span>
@@ -124,7 +124,7 @@ export const ClientPayments: React.FC = () => {
                   <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => alert(`Downloading PDF receipt for ${p.invoiceNumber}`)}
-                      className="p-1 text-slate-400 hover:text-blue-600 transition-colors"
+                      className="p-1 text-slate-400 hover:text-emerald-600 transition-colors"
                       title="Download Invoice"
                     >
                       <Download className="w-4 h-4" />

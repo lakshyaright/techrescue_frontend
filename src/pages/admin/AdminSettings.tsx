@@ -36,7 +36,7 @@ export const AdminSettings: React.FC = () => {
                 type="number"
                 value={platformFee}
                 onChange={(e) => setPlatformFee(e.target.value)}
-                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"
               />
               <span className="text-[11px] text-slate-400 mt-1 block">Deducted automatically upon escrow release</span>
             </div>
@@ -49,7 +49,7 @@ export const AdminSettings: React.FC = () => {
                 type="number"
                 value={escrowAutoReleaseDays}
                 onChange={(e) => setEscrowAutoReleaseDays(e.target.value)}
-                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"
               />
               <span className="text-[11px] text-slate-400 mt-1 block">Disburses to specialist if client is unresponsive</span>
             </div>
@@ -65,7 +65,7 @@ export const AdminSettings: React.FC = () => {
                 step="0.5"
                 value={p1SlaHours}
                 onChange={(e) => setP1SlaHours(e.target.value)}
-                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"
               />
             </div>
 
@@ -78,7 +78,7 @@ export const AdminSettings: React.FC = () => {
                 step="0.5"
                 value={p2SlaHours}
                 onChange={(e) => setP2SlaHours(e.target.value)}
-                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
+                className="w-full text-xs px-3.5 py-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500 font-mono"
               />
             </div>
           </div>
@@ -105,7 +105,7 @@ export const AdminSettings: React.FC = () => {
 
             <button
               type="submit"
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
+              className="px-5 py-2.5 btn-3d-green font-semibold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save System Parameters</span>

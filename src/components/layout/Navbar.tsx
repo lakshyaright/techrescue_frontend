@@ -28,18 +28,18 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E5EB]">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#DCE5DF] shadow-[0_2px_12px_-6px_rgba(17,28,23,0.08)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Crisp single-line brand lockup */}
+        {/* Zone 1: Sculpted 3D Brand Lockup */}
         <Link to="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
-          <BrandMark size="md" variant="cobalt" />
-          <span className="font-display text-[19px] font-bold tracking-tight text-[#0F172A]">
-            TechRescue
+          <BrandMark size="md" variant="emerald" />
+          <span className="font-display text-[20px] font-bold tracking-tight text-[#111C17]">
+            Tech<span className="text-[#059669]">Rescue</span>
           </span>
         </Link>
 
-        {/* Zone 2: 5 clean text navigation links */}
-        <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-slate-600">
+        {/* Zone 2: Clean 5-Link Navigation */}
+        <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium">
           {navItems.map((item) => {
             const active = location.pathname === item.to;
             return (
@@ -48,8 +48,8 @@ export const Navbar: React.FC = () => {
                 to={item.to}
                 className={`whitespace-nowrap transition-colors py-1 ${
                   active
-                    ? 'text-[#0F172A] font-semibold'
-                    : 'text-slate-600 hover:text-[#0F172A]'
+                    ? 'text-[#047857] font-semibold'
+                    : 'text-[#52645B] hover:text-[#111C17]'
                 }`}
               >
                 {item.label}
@@ -58,17 +58,17 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: Single primary action + quiet sign-in text link */}
+        {/* Zone 3: Quiet Sign-In + Single 3D Green CTA */}
         <div className="hidden md:flex items-center gap-5 shrink-0">
           <Link
             to="/auth/login"
-            className="text-[13px] font-medium text-slate-600 hover:text-[#0F172A] transition-colors whitespace-nowrap"
+            className="text-[13px] font-medium text-[#52645B] hover:text-[#111C17] transition-colors whitespace-nowrap"
           >
             Sign In
           </Link>
           <button
             onClick={() => navigate(isAuthenticated ? getDashboardLink() : '/auth/login')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-[#1E40AF] rounded-md hover:bg-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold rounded-lg btn-3d-green whitespace-nowrap cursor-pointer"
           >
             <span>Launch Portal</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -78,31 +78,30 @@ export const Navbar: React.FC = () => {
         {/* Mobile menu button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-slate-600 hover:text-[#0F172A] rounded-md hover:bg-[#F5F6F8] cursor-pointer"
+          className="md:hidden p-2 text-[#52645B] hover:text-[#111C17] rounded-lg hover:bg-[#F4F7F5] cursor-pointer"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
-      {/* Mobile nav drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#E2E5EB] bg-white px-5 py-4 space-y-3">
+        <div className="md:hidden border-b border-[#DCE5DF] bg-white px-5 py-4 space-y-3">
           {navItems.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               onClick={() => setMobileMenuOpen(false)}
-              className="block text-sm font-medium text-slate-700 hover:text-[#1E40AF] py-1"
+              className="block text-sm font-medium text-[#52645B] hover:text-[#059669] py-1"
             >
               {item.label}
             </Link>
           ))}
-          <div className="pt-3 border-t border-[#E2E5EB] flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-[#E7EFEA] flex flex-col gap-2.5">
             <Link
               to="/auth/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center px-4 py-2 text-sm font-medium text-[#0F172A] border border-[#E2E5EB] rounded-md"
+              className="w-full text-center px-4 py-2 text-sm font-semibold btn-3d-white rounded-lg"
             >
               Sign In
             </Link>
@@ -111,7 +110,7 @@ export const Navbar: React.FC = () => {
                 setMobileMenuOpen(false);
                 navigate(isAuthenticated ? getDashboardLink() : '/auth/login');
               }}
-              className="w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[#1E40AF] rounded-md cursor-pointer"
+              className="w-full text-center px-4 py-2.5 text-sm font-semibold btn-3d-green rounded-lg cursor-pointer"
             >
               Launch Portal
             </button>

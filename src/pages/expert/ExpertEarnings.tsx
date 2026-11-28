@@ -31,7 +31,7 @@ export const ExpertEarnings: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
+        <div className="p-5 rounded-xl card-3d-static">
           <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Total Payouts Disbursed</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -44,23 +44,23 @@ export const ExpertEarnings: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-amber-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Pending in Escrow</span>
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="font-mono text-2xl font-bold text-amber-700 tabular-nums">
+          <div className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
             ₹{escrowSum.toLocaleString()}.00
           </div>
-          <span className="text-[11px] text-amber-600 mt-1 block">
+          <span className="text-[11px] text-emerald-600 mt-1 block">
             Funds locked awaiting client sign-off
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-blue-700 mb-2">
+        <div className="p-5 rounded-xl card-3d-static">
+          <div className="flex items-center justify-between text-emerald-700 mb-2">
             <span className="text-xs font-semibold">Platform Fee Split</span>
-            <ShieldCheck className="w-4 h-4 text-blue-500" />
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
             90% Net Take
@@ -72,7 +72,7 @@ export const ExpertEarnings: React.FC = () => {
       </div>
 
       {/* Ledger Table */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+      <div className="rounded-xl card-3d-static overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-semibold text-slate-900">Incident Disbursement Ledger</h3>
           <span className="text-xs font-mono text-slate-400">{myPayments.length} Transactions</span>
@@ -104,7 +104,7 @@ export const ExpertEarnings: React.FC = () => {
                     <td className="py-3 px-4 font-mono font-medium text-slate-800">
                       {p.invoiceNumber}
                     </td>
-                    <td className="py-3 px-4 font-mono text-blue-600 font-medium">
+                    <td className="py-3 px-4 font-mono text-emerald-600 font-medium">
                       {p.ticketNumber}
                     </td>
                     <td className="py-3 px-4 font-mono text-slate-700 tabular-nums">
@@ -123,7 +123,7 @@ export const ExpertEarnings: React.FC = () => {
                           <span>Disbursed</span>
                         </span>
                       ) : (
-                        <span className="text-amber-700 font-medium flex items-center gap-1">
+                        <span className="text-emerald-700 font-medium flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" />
                           <span>Locked in Escrow</span>
                         </span>
@@ -132,7 +132,7 @@ export const ExpertEarnings: React.FC = () => {
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => alert(`Downloading payment voucher for ${p.invoiceNumber}`)}
-                        className="p-1 text-slate-400 hover:text-blue-600"
+                        className="p-1 text-slate-400 hover:text-emerald-600"
                         title="Download Voucher"
                       >
                         <Download className="w-4 h-4" />

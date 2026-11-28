@@ -2,19 +2,21 @@
 
 @layer base {
   :root {
-    --surface-canvas: #F5F6F8;
+    --surface-canvas: #F4F7F5;
     --surface-card: #FFFFFF;
-    --surface-obsidian: #0C1017;
-    --surface-graphite: #131924;
-    --border-hairline: #E2E5EB;
-    --accent-cobalt: #1E40AF;
-    --accent-cobalt-hover: #1E3A8A;
+    --surface-tint: #ECFDF5;
+    --border-hairline: #DCE5DF;
+    --ink-primary: #111C17;
+    --ink-muted: #52645B;
+    --brand-green: #059669;
+    --brand-green-dark: #047857;
+    --brand-green-deep: #065F46;
   }
 
   body {
     font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
     background-color: var(--surface-canvas);
-    color: #0F172A;
+    color: var(--ink-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -29,28 +31,147 @@
   }
 }
 
-/* Subtle architectural precision dot-grid for hero and editorial framing */
+/* Subtle architectural precision dot-grid in muted emerald-sage */
 .bg-arch-grid {
-  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(5, 150, 105, 0.11) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-.bg-arch-grid-dark {
-  background-image: radial-gradient(rgba(226, 232, 240, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
+.bg-arch-grid-green {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* Crisp tabular numeral utility */
+/* Tactile 3D Elevated Surface Cards */
+.card-3d {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFDFB 100%);
+  border: 1px solid #DCE5DF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #D3DFD8,
+    0 10px 24px -10px rgba(17, 28, 23, 0.09);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-2px);
+  border-color: #B7D8C8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 4px 0 #C4D9CD,
+    0 16px 32px -12px rgba(5, 150, 105, 0.14);
+}
+
+.card-3d-static {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBFDFC 100%);
+  border: 1px solid #DCE5DF;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 0 #D5E1DA,
+    0 8px 20px -10px rgba(17, 28, 23, 0.08);
+}
+
+/* Tactile 3D Deep Emerald Highlight Panel (replaces heavy black panels) */
+.panel-3d-green {
+  background: linear-gradient(145deg, #059669 0%, #047857 52%, #065F46 100%);
+  border: 1px solid #10B981;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 0 #064E3B,
+    0 18px 34px -12px rgba(6, 95, 70, 0.38);
+}
+
+/* Tactile 3D Primary Green Button */
+.btn-3d-green {
+  background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+  color: #FFFFFF;
+  border: 1px solid #047857;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 3px 0 #065F46,
+    0 8px 16px -4px rgba(5, 150, 105, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+}
+
+.btn-3d-green:hover:not(:disabled) {
+  filter: brightness(1.03);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 0 #065F46,
+    0 12px 20px -4px rgba(5, 150, 105, 0.42);
+}
+
+.btn-3d-green:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 #065F46,
+    0 3px 6px -2px rgba(5, 150, 105, 0.28);
+}
+
+/* Tactile 3D Crisp White Secondary Button */
+.btn-3d-white {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F8F6 100%);
+  color: #111C17;
+  border: 1px solid #D3DFD8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 0 #C7D6CE,
+    0 4px 10px -4px rgba(17, 28, 23, 0.08);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.15s ease;
+}
+
+.btn-3d-white:hover:not(:disabled) {
+  border-color: #059669;
+  color: #047857;
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 3px 0 #B6CFC2,
+    0 8px 16px -6px rgba(5, 150, 105, 0.16);
+}
+
+.btn-3d-white:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 0 #C7D6CE;
+}
+
+/* Tactile Inset Input Field */
+.input-3d {
+  background-color: #FFFFFF;
+  border: 1px solid #CFDCD4;
+  box-shadow: inset 0 1px 2px rgba(17, 28, 23, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input-3d:focus {
+  outline: none;
+  border-color: #059669;
+  box-shadow:
+    inset 0 1px 2px rgba(17, 28, 23, 0.04),
+    0 0 0 3px rgba(5, 150, 105, 0.14);
+}
+
+/* 3D Showcase Frame for Editorial Hero Media */
+.frame-3d {
+  border: 1px solid #CFE0D6;
+  box-shadow:
+    0 4px 0 #C2D6CB,
+    0 22px 44px -16px rgba(6, 78, 59, 0.22);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Balanced display headings */
 .text-balance {
   text-wrap: balance;
 }
 
-/* Precision scrollbars for high-density operational views */
+/* Precision scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -59,11 +180,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #C7D6CE;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #9BB5A8;
 }
 
 @media (prefers-reduced-motion: reduce) {

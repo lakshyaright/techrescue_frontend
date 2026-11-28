@@ -24,93 +24,92 @@ export const EngineerDashboard: React.FC = () => {
 
   return (
     <div className="space-y-7">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E2E5EB]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#DCE5DF]">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-400 block mb-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#059669] font-semibold block mb-1">
             Field Engineering Operations
           </span>
-          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">
+          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#111C17]">
             Dispatch Console: {currentUser.name}
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#52645B] mt-1">
             Base Station: {currentUser.location || 'Regional Hub'} · On-site hardware & fiber execution
           </p>
         </div>
 
         <button
           onClick={() => navigate('/engineer/map')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#0C1017] hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg btn-3d-green text-xs font-semibold cursor-pointer"
         >
-          <MapPin className="w-3.5 h-3.5 text-[#60A5FA]" />
+          <MapPin className="w-3.5 h-3.5" />
           <span>Site Proximity Map</span>
         </button>
       </div>
 
-      {/* Unified 3-Column KPI Strip */}
-      <div className="bg-white rounded-lg border border-[#E2E5EB] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E5EB]">
+      {/* Unified 3D 3-Column KPI Strip */}
+      <div className="card-3d-static rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4ECE7]">
         <div className="p-5">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A8F84] block">
             Field Earnings
           </span>
-          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#0F172A] tabular-nums mt-2">
+          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#047857] tabular-nums mt-2">
             ₹{(currentUser.totalEarnings || 68500).toLocaleString('en-IN')}.00
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
+          <span className="text-[11px] text-[#52645B] mt-1 block">
             ₹850/hr base rate + hardware allowance
           </span>
         </div>
 
         <div className="p-5">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A8F84] block">
             Completed Dispatches
           </span>
-          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#1E40AF] tabular-nums mt-2">
+          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#111C17] tabular-nums mt-2">
             {currentUser.completedJobsCount || 127}
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
+          <span className="text-[11px] text-[#52645B] mt-1 block">
             100% on-site arrival SLA adherence
           </span>
         </div>
 
         <div className="p-5">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A8F84] block">
             Facility Sign-Off Rating
           </span>
-          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#0F172A] tabular-nums mt-2">
-            {currentUser.rating || 4.8} <span className="text-amber-500 text-xl">★</span>
+          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#111C17] tabular-nums mt-2">
+            {currentUser.rating || 4.8} <span className="text-[#059669] text-xl">★</span>
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
+          <span className="text-[11px] text-[#52645B] mt-1 block">
             Verified by datacenter site managers
           </span>
         </div>
       </div>
 
-      {/* Active Field Mission Panel (Architectural Obsidian Frame, Zero Ping Dots) */}
+      {/* Active Field Mission Panel (Tactile 3D Emerald Panel instead of black) */}
       {activeFieldJob && (
-        <div className="p-6 rounded-lg border border-[#1C2433] bg-[#0C1017] text-white space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-[#1C2433]">
+        <div className="p-6 rounded-xl panel-3d-green bg-arch-grid-green text-white space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-white/15">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-                <span className="uppercase tracking-[0.14em] text-[#93C5FD]">Active Field Dispatch</span>
-                <span className="text-slate-600">/</span>
+                <span className="uppercase tracking-[0.14em] text-emerald-100">Active Field Dispatch</span>
+                <span className="text-emerald-200/60">/</span>
                 <span className="text-white font-semibold">{activeFieldJob.ticketNumber}</span>
               </div>
               <h2 className="font-display text-lg sm:text-xl font-bold text-white">
                 {activeFieldJob.title}
               </h2>
-              <div className="flex items-center gap-2 text-xs text-slate-300">
-                <MapPin className="w-3.5 h-3.5 text-[#60A5FA] shrink-0" />
+              <div className="flex items-center gap-2 text-xs text-emerald-50">
+                <MapPin className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
                 <span>Target Facility: {activeFieldJob.engineerLocation || activeFieldJob.environment}</span>
               </div>
             </div>
 
-            <div className="shrink-0 bg-white/10 px-3 py-1.5 rounded-md">
+            <div className="shrink-0 bg-white px-3 py-1.5 rounded-lg">
               <StatusBadge status={activeFieldJob.status} size="sm" />
             </div>
           </div>
 
-          <p className="text-xs text-slate-300 bg-[#131924] p-4 rounded-md border border-[#1C2433] leading-relaxed font-mono">
+          <p className="text-xs text-emerald-50 bg-white/10 p-4 rounded-lg border border-white/15 leading-relaxed font-mono">
             {activeFieldJob.shortDescription}
           </p>
 
@@ -118,7 +117,7 @@ export const EngineerDashboard: React.FC = () => {
             {activeFieldJob.status === 'ASSIGNED' && (
               <button
                 onClick={() => handleUpdateStatus(activeFieldJob.id, 'TRAVELING', 'Field engineer has departed and is en route to facility.')}
-                className="px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 btn-3d-white text-[#047857] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Mark En Route to Facility</span>
@@ -128,7 +127,7 @@ export const EngineerDashboard: React.FC = () => {
             {activeFieldJob.status === 'TRAVELING' && (
               <button
                 onClick={() => handleUpdateStatus(activeFieldJob.id, 'ON_SITE', 'Field engineer arrived at site and completed badge security check-in.')}
-                className="px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 btn-3d-white text-[#047857] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>Check In On-Site</span>
@@ -138,7 +137,7 @@ export const EngineerDashboard: React.FC = () => {
             {activeFieldJob.status === 'ON_SITE' && (
               <button
                 onClick={() => handleUpdateStatus(activeFieldJob.id, 'IN_PROGRESS', 'Physical diagnostics and replacement cable/optics install started in rack.')}
-                className="px-4 py-2 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white rounded-md text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 btn-3d-white text-[#047857] rounded-lg text-xs font-semibold cursor-pointer"
               >
                 Start Physical Rack Work
               </button>
@@ -147,7 +146,7 @@ export const EngineerDashboard: React.FC = () => {
             {activeFieldJob.status === 'IN_PROGRESS' && (
               <button
                 onClick={() => handleUpdateStatus(activeFieldJob.id, 'RESOLVED', 'Physical replacement completed, link certified with Fluke tester, port errors cleared.')}
-                className="px-4 py-2 bg-[#047857] hover:bg-[#065F46] text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 btn-3d-white text-[#047857] rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Complete Repair & Resolve</span>
@@ -156,7 +155,7 @@ export const EngineerDashboard: React.FC = () => {
 
             <button
               onClick={() => navigate(`/client/query/${activeFieldJob.id}`)}
-              className="px-4 py-2 border border-white/20 hover:bg-white/10 text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2 border border-white/25 hover:bg-white/15 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>Open Incident Workspace</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -165,38 +164,38 @@ export const EngineerDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Assigned Field Dispatches Table */}
-      <div className="bg-white rounded-lg border border-[#E2E5EB] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E5EB] flex items-center justify-between">
-          <h3 className="font-display text-sm font-bold text-[#0F172A]">Assigned Field Dispatches</h3>
-          <span className="font-mono text-xs text-slate-400 tabular-nums">{myFieldJobs.length} assigned</span>
+      {/* Assigned Field Dispatches */}
+      <div className="card-3d-static rounded-xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E4ECE7] flex items-center justify-between">
+          <h3 className="font-display text-sm font-bold text-[#111C17]">Assigned Field Dispatches</h3>
+          <span className="font-mono text-xs text-[#7A8F84] tabular-nums">{myFieldJobs.length} assigned</span>
         </div>
 
-        <div className="divide-y divide-[#E2E5EB]">
+        <div className="divide-y divide-[#E7EFEA]">
           {myFieldJobs.length === 0 ? (
-            <div className="p-10 text-center text-xs text-slate-400">
+            <div className="p-10 text-center text-xs text-[#7A8F84]">
               No field dispatches currently assigned.
             </div>
           ) : (
             myFieldJobs.map((t) => (
-              <div key={t.id} className="p-4 sm:px-5 hover:bg-[#F9FAFB] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div key={t.id} className="p-4 sm:px-5 hover:bg-[#F4F7F5]/70 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono font-semibold text-[#1E40AF]">{t.ticketNumber}</span>
+                    <span className="font-mono font-semibold text-[#047857]">{t.ticketNumber}</span>
                     <StatusBadge status={t.status} size="sm" />
                     <PriorityBadge priority={t.priority} size="sm" />
                   </div>
-                  <h4 className="font-semibold text-[#0F172A] text-sm">{t.title}</h4>
-                  <p className="text-slate-500">{t.environment} · Client: {t.clientCompany}</p>
+                  <h4 className="font-semibold text-[#111C17] text-sm">{t.title}</h4>
+                  <p className="text-[#52645B]">{t.environment} · Client: {t.clientCompany}</p>
                 </div>
 
                 <div className="flex items-center gap-4 shrink-0">
-                  <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
+                  <span className="font-mono font-semibold text-[#111C17] tabular-nums">
                     ₹{t.estimatedCost.toLocaleString('en-IN')}
                   </span>
                   <button
                     onClick={() => navigate(`/client/query/${t.id}`)}
-                    className="px-3 py-1.5 border border-[#E2E5EB] hover:border-[#0F172A] text-[#0F172A] rounded-md font-semibold text-xs transition-colors cursor-pointer"
+                    className="px-3 py-1.5 btn-3d-white rounded-lg font-semibold text-xs cursor-pointer"
                   >
                     Inspect
                   </button>

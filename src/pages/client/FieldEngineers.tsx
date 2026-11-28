@@ -78,7 +78,7 @@ export const FieldEngineers: React.FC = () => {
               placeholder="Search by city (Mumbai, Delhi, Bangalore), cabling, switch hardware..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>
         </div>
@@ -97,7 +97,7 @@ export const FieldEngineers: React.FC = () => {
               onClick={() => setSelectedCity(city.id)}
               className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                 selectedCity === city.id
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-emerald-700 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
@@ -112,12 +112,12 @@ export const FieldEngineers: React.FC = () => {
         {filteredEngineers.map((eng) => (
           <div
             key={eng.id}
-            className="p-6 rounded-xl border border-slate-200 bg-white shadow-2xs flex flex-col justify-between space-y-4 hover:border-blue-300 transition-colors"
+            className="p-6 rounded-xl card-3d-static flex flex-col justify-between space-y-4 hover:border-emerald-300 transition-colors"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-slate-800 text-white font-bold text-base flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-emerald-700 text-white font-bold text-base flex items-center justify-center">
                     {eng.name.charAt(0)}
                   </div>
                   <div>
@@ -131,7 +131,7 @@ export const FieldEngineers: React.FC = () => {
                     </h3>
                     <p className="text-xs text-slate-500">{eng.title}</p>
                     <div className="flex items-center gap-3 text-[11px] text-slate-500 mt-1">
-                      <span className="flex items-center gap-0.5 text-amber-500 font-semibold">
+                      <span className="flex items-center gap-0.5 text-emerald-500 font-semibold">
                         <Star className="w-3.5 h-3.5 fill-current" />
                         <span>{eng.rating}</span>
                       </span>
@@ -155,7 +155,7 @@ export const FieldEngineers: React.FC = () => {
 
               {/* Location Badge */}
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
+                <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>Stationed: {eng.location}</span>
               </div>
 
@@ -188,7 +188,7 @@ export const FieldEngineers: React.FC = () => {
                   setTargetTicketId(activeTickets[0]?.id || '');
                   setDispatchModalOpen(true);
                 }}
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs flex items-center gap-1.5"
+                className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs flex items-center gap-1.5"
               >
                 <Wrench className="w-3.5 h-3.5" />
                 <span>Dispatch to Site</span>
@@ -244,7 +244,7 @@ export const FieldEngineers: React.FC = () => {
             <div className="pt-4 flex justify-end">
               <button
                 onClick={() => setDispatchModalOpen(true)}
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold"
+                className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold"
               >
                 Proceed with Dispatch
               </button>
@@ -306,7 +306,7 @@ export const FieldEngineers: React.FC = () => {
                   </button>
                   <button
                     onClick={handleDispatchSubmit}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-semibold"
+                    className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg font-semibold"
                   >
                     Dispatch Engineer
                   </button>

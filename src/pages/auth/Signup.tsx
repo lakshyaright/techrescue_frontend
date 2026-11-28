@@ -55,95 +55,94 @@ export const Signup: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[#F5F6F8]">
-      {/* Left Architectural Visual Panel */}
-      <div className="hidden lg:flex lg:col-span-5 relative bg-[#0C1017] text-white flex-col justify-between p-10 overflow-hidden">
+    <div className="min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-12 bg-[#F4F7F5]">
+      {/* Left Deep-Emerald Showcase Panel */}
+      <div className="hidden lg:flex lg:col-span-5 relative bg-[#064E3B] text-white flex-col justify-between p-10 overflow-hidden">
         <img
           src={authDatacenterImg}
-          alt="Enterprise datacenter corridor with matte dark server enclosures"
+          alt="Enterprise datacenter corridor with illuminated server racks"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-55"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-35 mix-blend-luminosity"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#0C1017] via-[#0C1017]/65 to-[#0C1017]/50"
+          className="absolute inset-0 bg-gradient-to-br from-[#059669]/90 via-[#047857]/85 to-[#064E3B]/95"
           aria-hidden="true"
         />
 
         <div className="relative flex items-center gap-2.5">
-          <BrandMark size="md" variant="cobalt" />
-          <span className="font-display font-bold text-lg tracking-tight text-white">TechRescue</span>
+          <BrandMark size="md" variant="light" />
+          <span className="font-display font-bold text-xl tracking-tight text-white">TechRescue</span>
         </div>
 
         <div className="relative space-y-6 max-w-md">
           <div className="space-y-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#93C5FD] block">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-200 block">
               Enterprise Onboarding
             </span>
             <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-balance">
               Provision your role inside the TechRescue dispatch network.
             </h1>
-            <p className="text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-emerald-50/90 leading-relaxed">
               Whether raising urgent infrastructure incidents, triaging cloud outages remotely, or executing datacenter hardware swaps, every account connects directly to live SLA orchestration.
             </p>
           </div>
 
-          <div className="pt-5 border-t border-white/15 space-y-2.5 text-xs text-slate-300">
+          <div className="pt-5 border-t border-white/20 space-y-2.5 text-xs text-emerald-50">
             <div className="flex items-center gap-2.5">
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Check className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
               <span>Instant workspace provisioning with PostgreSQL persistence</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Check className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
               <span>Deterministic INC / SER ticket workflows and escrow vault</span>
             </div>
             <div className="flex items-center gap-2.5">
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Check className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
               <span>Zero multi-year retainer lock-in</span>
             </div>
           </div>
         </div>
 
-        <div className="relative font-mono text-[11px] text-slate-400">
+        <div className="relative font-mono text-[11px] text-emerald-200/80">
           24×7 Enterprise NOC · Gurgaon & Mumbai Hubs
         </div>
       </div>
 
-      {/* Right Registration Form Panel */}
+      {/* Right Form Panel */}
       <div className="lg:col-span-7 flex items-center justify-center px-4 sm:px-8 py-12">
         <div className="w-full max-w-md space-y-6">
           <div className="space-y-1.5">
             <div className="lg:hidden mb-4">
-              <BrandMark size="md" variant="cobalt" />
+              <BrandMark size="md" variant="emerald" />
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#111C17]">
               Create account
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#52645B]">
               Select your operational role and register your enterprise credentials
             </p>
           </div>
 
           {errorMessage && (
-            <div className="p-3.5 rounded-md bg-rose-50 border border-rose-200 text-[#BE123C] text-xs flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-[#BE123C]" />
+            <div className="p-3.5 rounded-lg bg-[#F4F7F5] border border-[#111C17]/25 text-[#111C17] text-xs flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 text-[#111C17]" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          <div className="bg-white p-6 sm:p-7 rounded-lg border border-[#E2E5EB] space-y-5">
-            {/* Role Selector */}
+          <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-5">
             <div>
-              <label className="block text-xs font-semibold text-[#0F172A] mb-2">
+              <label className="block text-xs font-semibold text-[#111C17] mb-2">
                 Account Role
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSelectedRole('CLIENT')}
-                  className={`p-3 rounded-md border text-center transition-colors cursor-pointer ${
+                  className={`p-3 rounded-lg text-center transition-all cursor-pointer ${
                     selectedRole === 'CLIENT'
-                      ? 'border-[#1E40AF] bg-[#EFF6FF] text-[#1E40AF] font-semibold'
-                      : 'border-[#E2E5EB] text-slate-600 hover:border-slate-400'
+                      ? 'btn-3d-green font-semibold'
+                      : 'btn-3d-white text-[#52645B]'
                   }`}
                 >
                   <Building2 className="w-4 h-4 mx-auto mb-1" />
@@ -153,10 +152,10 @@ export const Signup: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedRole('EXPERT')}
-                  className={`p-3 rounded-md border text-center transition-colors cursor-pointer ${
+                  className={`p-3 rounded-lg text-center transition-all cursor-pointer ${
                     selectedRole === 'EXPERT'
-                      ? 'border-[#1E40AF] bg-[#EFF6FF] text-[#1E40AF] font-semibold'
-                      : 'border-[#E2E5EB] text-slate-600 hover:border-slate-400'
+                      ? 'btn-3d-green font-semibold'
+                      : 'btn-3d-white text-[#52645B]'
                   }`}
                 >
                   <Laptop className="w-4 h-4 mx-auto mb-1" />
@@ -166,10 +165,10 @@ export const Signup: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedRole('ENGINEER')}
-                  className={`p-3 rounded-md border text-center transition-colors cursor-pointer ${
+                  className={`p-3 rounded-lg text-center transition-all cursor-pointer ${
                     selectedRole === 'ENGINEER'
-                      ? 'border-[#1E40AF] bg-[#EFF6FF] text-[#1E40AF] font-semibold'
-                      : 'border-[#E2E5EB] text-slate-600 hover:border-slate-400'
+                      ? 'btn-3d-green font-semibold'
+                      : 'btn-3d-white text-[#52645B]'
                   }`}
                 >
                   <Wrench className="w-4 h-4 mx-auto mb-1" />
@@ -180,7 +179,7 @@ export const Signup: React.FC = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
                   Full Legal Name
                 </label>
                 <input
@@ -188,13 +187,13 @@ export const Signup: React.FC = () => {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full text-[13px] px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] transition-colors"
+                  className="w-full text-[13px] px-3.5 py-2.5 rounded-lg input-3d text-[#111C17]"
                   placeholder="e.g. Diwakar Sharma"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
                   Corporate Work Email
                 </label>
                 <input
@@ -202,26 +201,26 @@ export const Signup: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full text-[13px] px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] transition-colors"
+                  className="w-full text-[13px] px-3.5 py-2.5 rounded-lg input-3d text-[#111C17]"
                   placeholder="diwakar@enterprise.com"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
                   Organization / Company
                 </label>
                 <input
                   type="text"
                   value={company}
                   onChange={(e) => setCompany(e.target.value)}
-                  className="w-full text-[13px] px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] transition-colors"
+                  className="w-full text-[13px] px-3.5 py-2.5 rounded-lg input-3d text-[#111C17]"
                   placeholder="e.g. CloudTech Systems"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
                   Password (min 6 characters)
                 </label>
                 <input
@@ -230,7 +229,7 @@ export const Signup: React.FC = () => {
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full text-[13px] px-3.5 py-2.5 rounded-md border border-[#D4D9E2] focus:outline-none focus:border-[#1E40AF] transition-colors"
+                  className="w-full text-[13px] px-3.5 py-2.5 rounded-lg input-3d text-[#111C17]"
                   placeholder="Create a strong password"
                 />
               </div>
@@ -238,7 +237,7 @@ export const Signup: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-2.5 px-4 rounded-md bg-[#1E40AF] hover:bg-[#1E3A8A] text-white font-semibold text-[13px] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full py-2.5 px-4 rounded-lg btn-3d-green font-semibold text-[13px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -254,9 +253,9 @@ export const Signup: React.FC = () => {
               </button>
             </form>
 
-            <div className="pt-4 border-t border-[#E2E5EB] text-center text-xs text-slate-500">
+            <div className="pt-4 border-t border-[#E4ECE7] text-center text-xs text-[#52645B]">
               Already have an account?{' '}
-              <Link to="/auth/login" className="text-[#1E40AF] font-semibold hover:underline">
+              <Link to="/auth/login" className="text-[#059669] font-semibold hover:underline">
                 Sign In
               </Link>
             </div>
