@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { InAppNotification } from '../types';
-import { INITIAL_NOTIFICATIONS } from '../data/mockData';
 import { useAuth } from './AuthContext';
 
 interface NotificationContextType {
@@ -14,11 +13,20 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
+const LEGACY_MOCK_IDS = new Set(['notif-1', 'notif-2', 'notif-3']);
+
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser } = useAuth();
   const [notifications, setNotifications] = useState<InAppNotification[]>(() => {
     const saved = localStorage.getItem('techrescue_notifications');
-    return saved ? JSON.parse(saved) : INITIAL_NOTIFICATIONS;
+    if (!saved) return [];
+    try {
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((n: InAppNotification) => !LEGACY_MOCK_IDS.has(n.id));
+    } catch {
+      return [];
+    }
   });
 
   useEffect(() => {

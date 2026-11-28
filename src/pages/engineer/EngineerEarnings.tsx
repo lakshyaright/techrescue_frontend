@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { TrendingUp, CheckCircle2, Clock, Download, Wrench } from 'lucide-react';
+import { CheckCircle2, Clock, Download, Wrench } from 'lucide-react';
 
 export const EngineerEarnings: React.FC = () => {
   const { currentUser } = useAuth();
@@ -11,14 +11,24 @@ export const EngineerEarnings: React.FC = () => {
     p => p.payeeId === currentUser.id || p.payeeName === currentUser.name
   );
 
+  const releasedSum = myPayments
+    .filter(p => p.status === 'RELEASED')
+    .reduce((sum, p) => sum + p.netPayout, 0);
+
+  const escrowSum = myPayments
+    .filter(p => p.status === 'ESCROW_HELD')
+    .reduce((sum, p) => sum + p.netPayout, 0);
+
+  const totalCompensation = releasedSum || currentUser.totalEarnings || 0;
+
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 pb-2">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-          Field Technician Compensation & Disbursement Log
+          Field Technician Compensation &amp; Disbursement Log
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Verified on-site service hours, hardware transport allowances, and bank transfers
+          Live on-site service disbursements and escrow balances from database
         </p>
       </div>
 
@@ -29,10 +39,10 @@ export const EngineerEarnings: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            ₹{(currentUser.totalEarnings || 68500).toLocaleString()}.00
+            ₹{totalCompensation.toLocaleString('en-IN')}.00
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Transferred directly via NEFT
+            Disbursed from verified database ledger
           </span>
         </div>
 
@@ -42,10 +52,10 @@ export const EngineerEarnings: React.FC = () => {
             <Wrench className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            ₹850.00 / hr
+            ₹{(currentUser.hourlyRate || 0).toLocaleString('en-IN')}.00 / hr
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Plus emergency travel stipend
+            Configured in your engineer profile
           </span>
         </div>
 
@@ -55,10 +65,10 @@ export const EngineerEarnings: React.FC = () => {
             <Clock className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-emerald-700 tabular-nums">
-            ₹3,420.00
+            ₹{escrowSum.toLocaleString('en-IN')}.00
           </div>
           <span className="text-[11px] text-emerald-600 mt-1 block">
-            Awaiting client site manager sign-off
+            Awaiting client resolution sign-off
           </span>
         </div>
       </div>
@@ -84,38 +94,47 @@ export const EngineerEarnings: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {myPayments.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-3 px-4 font-mono font-medium text-slate-800">{p.invoiceNumber}</td>
-                  <td className="py-3 px-4 font-mono text-emerald-600 font-medium">{p.ticketNumber}</td>
-                  <td className="py-3 px-4 text-slate-800 font-medium">{p.clientName}</td>
-                  <td className="py-3 px-4 font-mono font-bold text-emerald-700 tabular-nums">
-                    ₹{p.netPayout.toLocaleString()}.00
-                  </td>
-                  <td className="py-3 px-4">
-                    {p.status === 'RELEASED' ? (
-                      <span className="text-emerald-700 font-medium flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Disbursed</span>
-                      </span>
-                    ) : (
-                      <span className="text-emerald-700 font-medium flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>In Escrow</span>
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4 font-mono text-slate-500">{new Date(p.date).toLocaleDateString()}</td>
-                  <td className="py-3 px-4 text-right">
-                    <button
-                      onClick={() => alert(`Downloading payment receipt for ${p.invoiceNumber}`)}
-                      className="p-1 text-slate-400 hover:text-emerald-600"
-                    >
-                      <Download className="w-4 h-4" />
-                    </button>
+              {myPayments.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                    No field service disbursement vouchers recorded in the database yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                myPayments.map((p) => (
+                  <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3 px-4 font-mono font-medium text-slate-800">{p.invoiceNumber}</td>
+                    <td className="py-3 px-4 font-mono text-emerald-600 font-medium">{p.ticketNumber}</td>
+                    <td className="py-3 px-4 text-slate-800 font-medium">{p.clientName}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-emerald-700 tabular-nums">
+                      ₹{p.netPayout.toLocaleString('en-IN')}.00
+                    </td>
+                    <td className="py-3 px-4">
+                      {p.status === 'RELEASED' ? (
+                        <span className="text-emerald-700 font-medium flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Disbursed</span>
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700 font-medium flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>In Escrow</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-500">{new Date(p.date).toLocaleDateString()}</td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        onClick={() => window.print()}
+                        className="p-1 text-slate-400 hover:text-emerald-600 cursor-pointer"
+                        title="Print Voucher"
+                      >
+                        <Download className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

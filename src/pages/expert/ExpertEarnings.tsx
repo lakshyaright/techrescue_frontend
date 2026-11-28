@@ -37,10 +37,10 @@ export const ExpertEarnings: React.FC = () => {
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            ₹{(currentUser.totalEarnings || releasedSum || 85000).toLocaleString()}.00
+            ₹{(releasedSum || currentUser.totalEarnings || 0).toLocaleString('en-IN')}.00
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Direct transfer to verified HDFC business account
+            Disbursed from verified database escrow ledger
           </span>
         </div>
 

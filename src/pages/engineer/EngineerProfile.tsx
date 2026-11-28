@@ -7,7 +7,7 @@ export const EngineerProfile: React.FC = () => {
   const [name, setName] = useState(currentUser.name);
   const [title, setTitle] = useState(currentUser.title || '');
   const [location, setLocation] = useState(currentUser.location || '');
-  const [rate, setRate] = useState(currentUser.hourlyRate || 850);
+  const [rate, setRate] = useState(currentUser.hourlyRate || 0);
   const [skills, setSkills] = useState((currentUser.skills || []).join(', '));
   const [bio, setBio] = useState(currentUser.bio || '');
   const [saved, setSaved] = useState(false);

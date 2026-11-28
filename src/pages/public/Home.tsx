@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useData } from '../../context/DataContext';
 import heroNocImg from '../../assets/images/hero_noc_operations_1795885407059.jpg';
 import fieldEngineerImg from '../../assets/images/capability_field_engineer_1795885410233.jpg';
 import {
@@ -14,21 +15,27 @@ import {
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
-  const { switchRole } = useAuth();
+  const { users, isAuthenticated, role } = useAuth();
+  const { tickets } = useData();
+
+  const liveExpertsCount = users.filter((u) => u.role === 'EXPERT').length;
+  const liveEngineersCount = users.filter((u) => u.role === 'ENGINEER').length;
+  const liveActiveTickets = tickets.filter((t) =>
+    ['OPEN', 'ASSIGNED', 'TRAVELING', 'ON_SITE', 'IN_PROGRESS'].includes(t.status)
+  );
+  const latestTicket = liveActiveTickets[0] || tickets[0] || null;
 
   const handleLaunchClient = () => {
-    switchRole('CLIENT');
-    navigate('/client/raise-query');
+    navigate(isAuthenticated && role === 'CLIENT' ? '/client/raise-query' : '/auth/login');
   };
 
   const handleExploreExperts = () => {
-    switchRole('CLIENT');
-    navigate('/client/experts');
+    navigate(isAuthenticated ? '/client/experts' : '/auth/login');
   };
 
   return (
     <div className="bg-[#F4F7F5] text-[#111C17]">
-      {/* Architectural 3D Hero */}
+      {/* Architectural Hero */}
       <section className="relative bg-white border-b border-[#DCE5DF] bg-arch-grid overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
@@ -74,7 +81,7 @@ export const Home: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                  <span>15m median P1 triage</span>
+                  <span>Live SLA governance</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-[#059669] shrink-0" />
@@ -83,7 +90,7 @@ export const Home: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Tactile 3D Framed NOC Showcase */}
+            {/* Right Framed NOC Showcase (Strictly Live DB Telemetry) */}
             <div className="lg:col-span-6">
               <div className="rounded-xl frame-3d bg-white overflow-hidden">
                 <div className="relative aspect-[16/10] w-full bg-[#064E3B] overflow-hidden">
@@ -102,60 +109,57 @@ export const Home: React.FC = () => {
                       NOC Live Dispatch
                     </span>
                     <span className="bg-[#064E3B]/80 backdrop-blur-xs border border-white/20 px-2.5 py-1 rounded-md text-emerald-100 tabular-nums">
-                      INC-20261008-0001
+                      {latestTicket ? latestTicket.ticketNumber : 'PostgreSQL Live'}
                     </span>
                   </div>
                 </div>
 
-                {/* Crisp Elevated White Telemetry Readout */}
+                {/* Live Database Summary Readout */}
                 <div className="p-5 sm:p-6 bg-white space-y-4">
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A8F84] block">
-                        Active Incident
+                        {latestTicket ? 'Latest Live Incident' : 'Platform Dispatch Status'}
                       </span>
                       <h2 className="font-display text-base sm:text-lg font-bold text-[#111C17] mt-0.5">
-                        Azure ExpressRoute Peering Packet Drop
+                        {latestTicket ? latestTicket.title : 'Ready for Enterprise Incident Intake'}
                       </h2>
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-[#047857] bg-[#ECFDF5] px-2 py-0.5 rounded-xs shrink-0">
-                      P1 · HIGH
+                      {latestTicket ? latestTicket.priority : 'LIVE DB'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 divide-x divide-[#E4ECE7] border-y border-[#E4ECE7] py-3 text-xs">
                     <div className="pr-3">
-                      <span className="font-mono text-[10px] uppercase text-[#7A8F84] block">SLA Window</span>
+                      <span className="font-mono text-[10px] uppercase text-[#7A8F84] block">Active Tickets</span>
                       <span className="font-mono text-[#111C17] font-semibold block mt-0.5 tabular-nums">
-                        1h 45m left
+                        {liveActiveTickets.length}
                       </span>
                     </div>
                     <div className="px-3">
-                      <span className="font-mono text-[10px] uppercase text-[#7A8F84] block">Architect</span>
-                      <span className="text-[#111C17] font-semibold block mt-0.5 truncate">
-                        Rahul Sharma
+                      <span className="font-mono text-[10px] uppercase text-[#7A8F84] block">DB Experts</span>
+                      <span className="font-mono text-[#111C17] font-semibold block mt-0.5 tabular-nums">
+                        {liveExpertsCount}
                       </span>
                     </div>
                     <div className="pl-3">
-                      <span className="font-mono text-[10px] uppercase text-[#7A8F84] block">Escrow Vault</span>
+                      <span className="font-mono text-[10px] uppercase text-[#7A8F84] block">DB Engineers</span>
                       <span className="font-mono text-[#047857] font-semibold block mt-0.5 tabular-nums">
-                        ₹4,500.00
+                        {liveEngineersCount}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between text-xs pt-0.5">
                     <span className="text-[#52645B] font-mono text-[11px]">
-                      State: Remote BGP Diagnostics Active
+                      {latestTicket ? `Status: ${latestTicket.status}` : 'Connected to PostgreSQL ledger'}
                     </span>
                     <button
-                      onClick={() => {
-                        switchRole('EXPERT');
-                        navigate('/expert/jobs');
-                      }}
+                      onClick={() => navigate(isAuthenticated ? '/expert/jobs' : '/auth/login')}
                       className="text-xs font-semibold text-[#059669] hover:text-[#047857] inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
-                      <span>Inspect Queue</span>
+                      <span>Open Queue</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -424,10 +428,7 @@ export const Home: React.FC = () => {
               Raise Incident as Client
             </button>
             <button
-              onClick={() => {
-                switchRole('EXPERT');
-                navigate('/expert/dashboard');
-              }}
+              onClick={() => navigate(isAuthenticated && role === 'EXPERT' ? '/expert/dashboard' : '/auth/login')}
               className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white border border-white/25 text-[13px] font-semibold rounded-lg transition-colors whitespace-nowrap text-center cursor-pointer"
             >
               Enter Specialist Console

@@ -7,12 +7,23 @@ import { useNavigate } from 'react-router-dom';
 
 export const EngineerDashboard: React.FC = () => {
   const { currentUser } = useAuth();
-  const { tickets, updateTicketStatus } = useData();
+  const { tickets, payments, updateTicketStatus } = useData();
   const navigate = useNavigate();
 
   const myFieldJobs = tickets.filter(
     t => t.assignedEngineerId === currentUser.id
   );
+
+  const completedFieldJobs = myFieldJobs.filter(
+    t => ['RESOLVED', 'CLIENT_CONFIRMED', 'CLOSED'].includes(t.status)
+  );
+
+  const myReleasedEarnings = payments
+    .filter(p => (p.payeeId === currentUser.id || p.payeeName === currentUser.name) && p.status === 'RELEASED')
+    .reduce((sum, p) => sum + p.netPayout, 0);
+
+  const displayEarnings = currentUser.totalEarnings || myReleasedEarnings || 0;
+  const displayCompleted = currentUser.completedJobsCount || completedFieldJobs.length || 0;
 
   const activeFieldJob = myFieldJobs.find(
     t => ['ASSIGNED', 'TRAVELING', 'ON_SITE', 'IN_PROGRESS'].includes(t.status)
@@ -33,7 +44,7 @@ export const EngineerDashboard: React.FC = () => {
             Dispatch Console: {currentUser.name}
           </h1>
           <p className="text-xs text-[#52645B] mt-1">
-            Base Station: {currentUser.location || 'Regional Hub'} · On-site hardware & fiber execution
+            Base Station: {currentUser.location || 'Not set in profile'} · On-site hardware &amp; fiber execution
           </p>
         </div>
 
@@ -46,17 +57,17 @@ export const EngineerDashboard: React.FC = () => {
         </button>
       </div>
 
-      {/* Unified 3D 3-Column KPI Strip */}
+      {/* Unified 3-Column KPI Strip (Live DB only) */}
       <div className="card-3d-static rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4ECE7]">
         <div className="p-5">
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A8F84] block">
             Field Earnings
           </span>
           <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#047857] tabular-nums mt-2">
-            ₹{(currentUser.totalEarnings || 68500).toLocaleString('en-IN')}.00
+            ₹{displayEarnings.toLocaleString('en-IN')}.00
           </div>
           <span className="text-[11px] text-[#52645B] mt-1 block">
-            ₹850/hr base rate + hardware allowance
+            {currentUser.hourlyRate ? `₹${currentUser.hourlyRate.toLocaleString('en-IN')}/hr base rate` : 'Hourly rate not configured'}
           </span>
         </div>
 
@@ -65,10 +76,10 @@ export const EngineerDashboard: React.FC = () => {
             Completed Dispatches
           </span>
           <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#111C17] tabular-nums mt-2">
-            {currentUser.completedJobsCount || 127}
+            {displayCompleted}
           </div>
           <span className="text-[11px] text-[#52645B] mt-1 block">
-            100% on-site arrival SLA adherence
+            Across {myFieldJobs.length} assigned database dispatches
           </span>
         </div>
 
@@ -77,10 +88,16 @@ export const EngineerDashboard: React.FC = () => {
             Facility Sign-Off Rating
           </span>
           <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#111C17] tabular-nums mt-2">
-            {currentUser.rating || 4.8} <span className="text-[#059669] text-xl">★</span>
+            {(currentUser.reviewsCount ?? 0) > 0 ? (
+              <>
+                {(currentUser.rating ?? 0).toFixed(1)} <span className="text-[#059669] text-xl">★</span>
+              </>
+            ) : (
+              '—'
+            )}
           </div>
           <span className="text-[11px] text-[#52645B] mt-1 block">
-            Verified by datacenter site managers
+            {currentUser.reviewsCount ? `${currentUser.reviewsCount} verified sign-offs` : 'No client ratings recorded yet'}
           </span>
         </div>
       </div>

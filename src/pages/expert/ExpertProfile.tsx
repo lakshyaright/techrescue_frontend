@@ -6,7 +6,7 @@ export const ExpertProfile: React.FC = () => {
   const { currentUser, updateCurrentUser } = useAuth();
   const [name, setName] = useState(currentUser.name);
   const [title, setTitle] = useState(currentUser.title || '');
-  const [rate, setRate] = useState(currentUser.hourlyRate || 1500);
+  const [rate, setRate] = useState(currentUser.hourlyRate || 0);
   const [location, setLocation] = useState(currentUser.location || '');
   const [bio, setBio] = useState(currentUser.bio || '');
   const [skills, setSkills] = useState((currentUser.skills || []).join(', '));

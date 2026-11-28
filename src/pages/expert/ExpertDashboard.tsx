@@ -11,7 +11,7 @@ import { StatusBadge, PriorityBadge } from '../../components/common/Badge';
 
 export const ExpertDashboard: React.FC = () => {
   const { currentUser, refreshUsers } = useAuth();
-  const { tickets, acceptJobAsExpert, refreshData } = useData();
+  const { tickets, payments, acceptJobAsExpert, refreshData } = useData();
   const navigate = useNavigate();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -35,6 +35,13 @@ export const ExpertDashboard: React.FC = () => {
     t => t.assignedExpertId === currentUser.id && ['RESOLVED', 'CLIENT_CONFIRMED', 'CLOSED'].includes(t.status)
   );
 
+  const myReleasedEarnings = payments
+    .filter(p => (p.payeeId === currentUser.id || p.payeeName === currentUser.name) && p.status === 'RELEASED')
+    .reduce((sum, p) => sum + p.netPayout, 0);
+
+  const displayEarnings = currentUser.totalEarnings || myReleasedEarnings || 0;
+  const displayCompleted = currentUser.completedJobsCount || completedJobs.length || 0;
+
   const handleClaim = async (ticketId: string) => {
     const res = await acceptJobAsExpert(ticketId, currentUser.id);
     if (!res.success) {
@@ -55,7 +62,7 @@ export const ExpertDashboard: React.FC = () => {
             Welcome back, {currentUser.name}
           </h1>
           <p className="text-xs text-[#52645B] mt-1">
-            {currentUser.title || 'Principal Cloud Architect'} · Real-time incident queue & diagnostic triage
+            {currentUser.title || 'Remote IT Specialist'} · Real-time incident queue &amp; diagnostic triage
           </p>
         </div>
 
@@ -80,17 +87,17 @@ export const ExpertDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Unified 3D 3-Column KPI Strip */}
+      {/* Unified 3-Column KPI Strip (Live DB only) */}
       <div className="card-3d-static rounded-xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4ECE7]">
         <div className="p-5">
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A8F84] block">
             Lifetime Earnings
           </span>
           <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#047857] tabular-nums mt-2">
-            ₹{(currentUser.totalEarnings || 85000).toLocaleString('en-IN')}.00
+            ₹{displayEarnings.toLocaleString('en-IN')}.00
           </div>
           <span className="text-[11px] text-[#52645B] mt-1 block">
-            Disbursed via verified escrow
+            Disbursed via verified database ledger
           </span>
         </div>
 
@@ -99,10 +106,10 @@ export const ExpertDashboard: React.FC = () => {
             Resolutions Completed
           </span>
           <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#111C17] tabular-nums mt-2">
-            {currentUser.completedJobsCount || completedJobs.length || 127}
+            {displayCompleted}
           </div>
           <span className="text-[11px] text-[#52645B] mt-1 block">
-            99.2% on-time SLA adherence
+            {myActiveJobs.length} active case{myActiveJobs.length === 1 ? '' : 's'} currently in progress
           </span>
         </div>
 
@@ -111,10 +118,16 @@ export const ExpertDashboard: React.FC = () => {
             Client Rating
           </span>
           <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#111C17] tabular-nums mt-2">
-            {currentUser.rating || 4.8} <span className="text-[#059669] text-xl">★</span>
+            {(currentUser.reviewsCount ?? 0) > 0 ? (
+              <>
+                {(currentUser.rating ?? 0).toFixed(1)} <span className="text-[#059669] text-xl">★</span>
+              </>
+            ) : (
+              '—'
+            )}
           </div>
           <span className="text-[11px] text-[#52645B] mt-1 block">
-            Across {currentUser.reviewsCount || 84} verified sign-offs
+            Across {currentUser.reviewsCount || 0} verified sign-offs
           </span>
         </div>
       </div>

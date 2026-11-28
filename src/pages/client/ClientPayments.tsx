@@ -88,50 +88,58 @@ export const ClientPayments: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {payments.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="py-3 px-4 font-mono font-medium text-slate-800">
-                    {p.invoiceNumber}
-                  </td>
-                  <td className="py-3 px-4 font-mono text-emerald-600 font-medium">
-                    {p.ticketNumber}
-                  </td>
-                  <td className="py-3 px-4 text-slate-800 font-medium">
-                    {p.payeeName} ({p.payeeRole})
-                  </td>
-                  <td className="py-3 px-4 font-mono font-bold text-slate-900 tabular-nums">
-                    ₹{p.amount.toLocaleString()}.00
-                  </td>
-                  <td className="py-3 px-4 font-mono text-slate-500 tabular-nums">
-                    ₹{p.platformFee.toLocaleString()}.00
-                  </td>
-                  <td className="py-3 px-4">
-                    {p.status === 'RELEASED' ? (
-                      <span className="text-emerald-700 font-medium flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Released</span>
-                      </span>
-                    ) : (
-                      <span className="text-emerald-700 font-medium flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>Held in Escrow</span>
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4 font-mono text-slate-500">
-                    {new Date(p.date).toLocaleDateString()}
-                  </td>
-                  <td className="py-3 px-4 text-right">
-                    <button
-                      onClick={() => alert(`Downloading PDF receipt for ${p.invoiceNumber}`)}
-                      className="p-1 text-slate-400 hover:text-emerald-600 transition-colors"
-                      title="Download Invoice"
-                    >
-                      <Download className="w-4 h-4" />
-                    </button>
+              {payments.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-10 text-center text-slate-400">
+                    No payment transactions recorded in the database yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                payments.map((p) => (
+                  <tr key={p.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3 px-4 font-mono font-medium text-slate-800">
+                      {p.invoiceNumber}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-emerald-600 font-medium">
+                      {p.ticketNumber}
+                    </td>
+                    <td className="py-3 px-4 text-slate-800 font-medium">
+                      {p.payeeName} ({p.payeeRole})
+                    </td>
+                    <td className="py-3 px-4 font-mono font-bold text-slate-900 tabular-nums">
+                      ₹{p.amount.toLocaleString('en-IN')}.00
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-500 tabular-nums">
+                      ₹{p.platformFee.toLocaleString('en-IN')}.00
+                    </td>
+                    <td className="py-3 px-4">
+                      {p.status === 'RELEASED' ? (
+                        <span className="text-emerald-700 font-medium flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Released</span>
+                        </span>
+                      ) : (
+                        <span className="text-emerald-700 font-medium flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>Held in Escrow</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-500">
+                      {new Date(p.date).toLocaleDateString()}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        onClick={() => window.print()}
+                        className="p-1 text-slate-400 hover:text-emerald-600 transition-colors cursor-pointer"
+                        title="Print Invoice"
+                      >
+                        <Download className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

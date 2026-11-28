@@ -724,7 +724,7 @@ export const QueryDetails: React.FC = () => {
               <p className="text-xs text-[#52645B]">Verifiable settlement breakdown</p>
             </div>
             <span className="font-mono text-xs font-semibold text-[#52645B]">
-              {ticketPayment?.invoiceNumber || 'INV-TR-2026-0940'}
+              {ticketPayment?.invoiceNumber || 'Pending Invoice'}
             </span>
           </div>
 
