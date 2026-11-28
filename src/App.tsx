@@ -17,6 +17,7 @@ import { Features } from './pages/public/Features';
 import { HowItWorks } from './pages/public/HowItWorks';
 import { Pricing } from './pages/public/Pricing';
 import { Testimonials } from './pages/public/Testimonials';
+import { AboutUs } from './pages/public/AboutUs';
 
 // Auth Pages
 import { Login } from './pages/auth/Login';
@@ -71,6 +72,8 @@ export default function App() {
                 <Route path="/how-it-works" element={<HowItWorks />} />
                 <Route path="/pricing" element={<Pricing />} />
                 <Route path="/testimonials" element={<Testimonials />} />
+                <Route path="/about" element={<AboutUs />} />
+                <Route path="/about-us" element={<Navigate to="/about" replace />} />
                 <Route path="/auth/login" element={<Login />} />
                 <Route path="/auth/signup" element={<Signup />} />
                 <Route path="/auth/forgot-password" element={<ForgotPassword />} />
