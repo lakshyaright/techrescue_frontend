@@ -2,16 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { 
-  TrendingUp, 
-  Briefcase, 
-  Star, 
-  Clock, 
-  ArrowRight, 
-  CheckCircle2, 
-  AlertCircle, 
-  Zap,
-  ShieldCheck,
+import {
+  Briefcase,
+  ArrowRight,
   RotateCcw
 } from 'lucide-react';
 import { StatusBadge, PriorityBadge } from '../../components/common/Badge';
@@ -52,139 +45,129 @@ export const ExpertDashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Welcome & Actions Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+    <div className="space-y-7">
+      {/* Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#E2E5EB]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Welcome back, {currentUser.name}
-            </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Certified Specialist Console
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 mt-0.5">
-            {currentUser.title || 'Principal Cloud Architect'} · Real-time incident claim & diagnostic hub
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#047857] font-medium block mb-1">
+            Certified Specialist Workbench
+          </span>
+          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#0F172A]">
+            Welcome back, {currentUser.name}
+          </h1>
+          <p className="text-xs text-slate-500 mt-1">
+            {currentUser.title || 'Principal Cloud Architect'} · Real-time incident queue & diagnostic triage
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#D4D9E2] text-xs font-semibold text-slate-700 bg-white hover:border-[#0F172A] transition-colors cursor-pointer disabled:opacity-50"
             title="Reload from PostgreSQL"
           >
-            <RotateCcw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-blue-600' : ''}`} />
+            <RotateCcw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#1E40AF]' : ''}`} />
             <span>{isRefreshing ? 'Syncing...' : 'Sync DB'}</span>
           </button>
 
           <button
             onClick={() => navigate('/expert/jobs')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#1E40AF] hover:bg-[#1E3A8A] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
-            <Briefcase className="w-4 h-4" />
-            <span>Browse Available Jobs ({openTickets.length})</span>
+            <Briefcase className="w-3.5 h-3.5" />
+            <span>Open Queue ({openTickets.length})</span>
           </button>
         </div>
       </div>
 
-      {/* 3 Core Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Total Lifetime Earnings</span>
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
+      {/* Unified 3-Column KPI Strip */}
+      <div className="bg-white rounded-lg border border-[#E2E5EB] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E5EB]">
+        <div className="p-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block">
+            Lifetime Earnings
+          </span>
+          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#0F172A] tabular-nums mt-2">
+            ₹{(currentUser.totalEarnings || 85000).toLocaleString('en-IN')}.00
           </div>
-          <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-            ₹{(currentUser.totalEarnings || 85000).toLocaleString()}.00
-          </div>
-          <span className="text-[11px] text-emerald-600 font-medium mt-1 block">
-            ● Payouts safely backed by escrow
+          <span className="text-[11px] text-[#047857] font-medium mt-1 block">
+            Disbursed via verified escrow
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Jobs Completed</span>
-            <Briefcase className="w-4 h-4 text-blue-600" />
-          </div>
-          <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
+        <div className="p-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block">
+            Resolutions Completed
+          </span>
+          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#0F172A] tabular-nums mt-2">
             {currentUser.completedJobsCount || completedJobs.length || 127}
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            99.2% on-time SLA achievement
+            99.2% on-time SLA adherence
           </span>
         </div>
 
-        <div className="p-5 rounded-xl border border-slate-200 bg-white shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500 mb-2">
-            <span className="text-xs font-medium">Client Rating</span>
-            <Star className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums flex items-center gap-1.5">
-            <span>{currentUser.rating || 4.8}</span>
-            <span className="text-amber-500 text-lg">★</span>
+        <div className="p-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400 block">
+            Client Rating
+          </span>
+          <div className="font-mono text-2xl sm:text-3xl font-semibold text-[#0F172A] tabular-nums mt-2">
+            {currentUser.rating || 4.8} <span className="text-amber-500 text-xl">★</span>
           </div>
           <span className="text-[11px] text-slate-500 mt-1 block">
-            Based on {currentUser.reviewsCount || 84} verified reviews
+            Across {currentUser.reviewsCount || 84} verified sign-offs
           </span>
         </div>
       </div>
 
-      {/* Active Jobs & Open Jobs to Claim */}
+      {/* Main Split: Active Jobs & Claim Queue */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Active Jobs Section */}
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white shadow-2xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        {/* Active Assigned Jobs */}
+        <div className="lg:col-span-7 rounded-lg border border-[#E2E5EB] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E5EB] flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">My Active Jobs</h3>
-              <p className="text-xs text-slate-500">Currently assigned diagnostic cases</p>
+              <h2 className="font-display text-sm font-bold text-[#0F172A]">Active Assigned Cases</h2>
+              <p className="text-xs text-slate-500">Locked incidents currently under your remediation</p>
             </div>
-            <span className="text-xs font-mono text-blue-600 font-semibold">{myActiveJobs.length} active</span>
+            <span className="font-mono text-xs text-[#1E40AF] font-semibold tabular-nums">
+              {myActiveJobs.length} active
+            </span>
           </div>
 
           {myActiveJobs.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-400">
-              You have no active incidents right now. Claim an open query to begin.
+            <div className="p-10 text-center text-xs text-slate-400">
+              No active incidents assigned right now. Claim an open query from the queue to start.
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-[#E2E5EB]">
               {myActiveJobs.map((t) => (
-                <div
-                  key={t.id}
-                  className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 transition-colors flex flex-col justify-between space-y-3 text-xs"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono font-bold text-blue-600">{t.ticketNumber}</span>
+                <div key={t.id} className="p-5 hover:bg-[#F9FAFB] transition-colors space-y-3 text-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="font-mono font-semibold text-[#1E40AF]">{t.ticketNumber}</span>
                         <StatusBadge status={t.status} size="sm" />
                         <PriorityBadge priority={t.priority} size="sm" />
                       </div>
-                      <h4 className="font-semibold text-slate-900 text-sm">{t.title}</h4>
-                      <p className="text-slate-500 mt-0.5">{t.clientCompany} · {t.environment}</p>
+                      <h3 className="font-semibold text-[#0F172A] text-sm">{t.title}</h3>
+                      <p className="text-slate-500">{t.clientCompany} · {t.environment}</p>
                     </div>
-
-                    <span className="font-mono font-bold text-emerald-700">
-                      ₹{t.estimatedCost.toLocaleString()}
+                    <span className="font-mono font-semibold text-[#047857] text-sm tabular-nums shrink-0">
+                      ₹{t.estimatedCost.toLocaleString('en-IN')}
                     </span>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-500 font-mono">
-                      SLA: {new Date(t.slaDeadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  <div className="pt-2 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-400 font-mono">
+                      SLA Deadline: {new Date(t.slaDeadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => navigate(`/client/query/${t.id}`)}
-                        className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                      >
-                        <span>Open Workspace</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                    <button
+                      onClick={() => navigate(`/client/query/${t.id}`)}
+                      className="px-3.5 py-1.5 bg-[#1E40AF] hover:bg-[#1E3A8A] text-white rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <span>Open Workspace</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -192,43 +175,45 @@ export const ExpertDashboard: React.FC = () => {
           )}
         </div>
 
-        {/* Claimable Open Jobs Section */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white shadow-2xs p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        {/* Claimable Queue */}
+        <div className="lg:col-span-5 rounded-lg border border-[#E2E5EB] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E5EB] flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">Available to Claim</h3>
-              <p className="text-xs text-slate-500">Atomic row-lock ticket claims</p>
+              <h2 className="font-display text-sm font-bold text-[#0F172A]">Available to Claim</h2>
+              <p className="text-xs text-slate-500">Atomic database-locked ticket intake</p>
             </div>
             <button
               onClick={() => navigate('/expert/jobs')}
-              className="text-xs text-blue-600 hover:underline font-medium"
+              className="text-xs text-[#1E40AF] hover:underline font-semibold cursor-pointer"
             >
-              View All ({openTickets.length}) →
+              All ({openTickets.length})
             </button>
           </div>
 
           {openTickets.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-400">
-              No open tickets awaiting claims at the moment.
+            <div className="p-10 text-center text-xs text-slate-400">
+              No open tickets waiting in the claim queue.
             </div>
           ) : (
-            <div className="space-y-3">
-              {openTickets.slice(0, 3).map((t) => (
-                <div key={t.id} className="p-3 rounded-lg border border-slate-200 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono font-bold text-slate-900">{t.ticketNumber}</span>
+            <div className="divide-y divide-[#E2E5EB]">
+              {openTickets.slice(0, 4).map((t) => (
+                <div key={t.id} className="p-4 sm:px-5 space-y-2.5 text-xs hover:bg-[#F9FAFB] transition-colors">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono font-semibold text-[#0F172A]">{t.ticketNumber}</span>
                     <PriorityBadge priority={t.priority} size="sm" />
                   </div>
-                  <h4 className="font-semibold text-slate-800 line-clamp-1">{t.title}</h4>
+                  <h3 className="font-semibold text-[#0F172A] line-clamp-1">{t.title}</h3>
                   <div className="flex items-center justify-between text-slate-500 text-[11px]">
                     <span>{t.category}</span>
-                    <span className="font-mono font-semibold text-emerald-700">₹{t.estimatedCost.toLocaleString()}</span>
+                    <span className="font-mono font-semibold text-[#047857] tabular-nums">
+                      ₹{t.estimatedCost.toLocaleString('en-IN')}
+                    </span>
                   </div>
                   <button
                     onClick={() => handleClaim(t.id)}
-                    className="w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded text-xs transition-colors cursor-pointer"
+                    className="w-full py-2 bg-[#0C1017] hover:bg-slate-800 text-white font-semibold rounded-md text-xs transition-colors cursor-pointer"
                   >
-                    Lock & Claim Job
+                    Lock & Claim Ticket
                   </button>
                 </div>
               ))}

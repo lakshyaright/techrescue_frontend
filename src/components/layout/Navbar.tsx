@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Menu, X, ArrowRight, ShieldCheck, Shield } from 'lucide-react';
+import { BrandMark } from '../common/BrandMark';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { role } = useAuth();
+  const { role, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const getDashboardLink = () => {
     switch (role) {
@@ -17,66 +19,66 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  const navItems = [
+    { to: '/', label: 'Overview' },
+    { to: '/features', label: 'Capabilities' },
+    { to: '/how-it-works', label: 'Architecture' },
+    { to: '/pricing', label: 'Pricing' },
+    { to: '/testimonials', label: 'Enterprise Proof' }
+  ];
+
   return (
-    <header className="sticky top-8 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Zone 1: Single text element wordmark */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-xs group-hover:bg-blue-700 transition-colors">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-slate-900">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E5EB]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Crisp single-line brand lockup */}
+        <Link to="/" className="flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+          <BrandMark size="md" variant="cobalt" />
+          <span className="font-display text-[19px] font-bold tracking-tight text-[#0F172A]">
             TechRescue
           </span>
         </Link>
 
-        {/* Zone 2: 4-6 clean text navigation links */}
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-          <Link to="/" className="hover:text-slate-900 transition-colors">
-            Overview
-          </Link>
-          <Link to="/features" className="hover:text-slate-900 transition-colors">
-            Features
-          </Link>
-          <Link to="/how-it-works" className="hover:text-slate-900 transition-colors">
-            How It Works
-          </Link>
-          <Link to="/pricing" className="hover:text-slate-900 transition-colors">
-            Pricing
-          </Link>
-          <Link to="/testimonials" className="hover:text-slate-900 transition-colors">
-            Enterprise Proof
-          </Link>
+        {/* Zone 2: 5 clean text navigation links */}
+        <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-slate-600">
+          {navItems.map((item) => {
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`whitespace-nowrap transition-colors py-1 ${
+                  active
+                    ? 'text-[#0F172A] font-semibold'
+                    : 'text-slate-600 hover:text-[#0F172A]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Zone 3: primary actions */}
-        <div className="hidden md:flex items-center gap-2.5">
-          <Link
-            to="/admin/dashboard"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-lg transition-colors"
-          >
-            <Shield className="w-3.5 h-3.5 text-blue-600" />
-            <span>Admin Console</span>
-          </Link>
+        {/* Zone 3: Single primary action + quiet sign-in text link */}
+        <div className="hidden md:flex items-center gap-5 shrink-0">
           <Link
             to="/auth/login"
-            className="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+            className="text-[13px] font-medium text-slate-600 hover:text-[#0F172A] transition-colors whitespace-nowrap"
           >
             Sign In
           </Link>
           <button
-            onClick={() => navigate(getDashboardLink())}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-xs whitespace-nowrap cursor-pointer"
+            onClick={() => navigate(isAuthenticated ? getDashboardLink() : '/auth/login')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-[#1E40AF] rounded-md hover:bg-[#1E3A8A] transition-colors whitespace-nowrap cursor-pointer"
           >
             <span>Launch Portal</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Mobile menu button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100"
+          className="md:hidden p-2 text-slate-600 hover:text-[#0F172A] rounded-md hover:bg-[#F5F6F8] cursor-pointer"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -85,51 +87,33 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile nav drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 bg-white px-4 py-4 space-y-3">
-          <Link
-            to="/"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-700 hover:text-blue-600"
-          >
-            Overview
-          </Link>
-          <Link
-            to="/features"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-700 hover:text-blue-600"
-          >
-            Features
-          </Link>
-          <Link
-            to="/how-it-works"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-700 hover:text-blue-600"
-          >
-            How It Works
-          </Link>
-          <Link
-            to="/pricing"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-700 hover:text-blue-600"
-          >
-            Pricing
-          </Link>
-          <Link
-            to="/testimonials"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block text-sm font-medium text-slate-700 hover:text-blue-600"
-          >
-            Enterprise Proof
-          </Link>
-          <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+        <div className="md:hidden border-b border-[#E2E5EB] bg-white px-5 py-4 space-y-3">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setMobileMenuOpen(false)}
+              className="block text-sm font-medium text-slate-700 hover:text-[#1E40AF] py-1"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-3 border-t border-[#E2E5EB] flex flex-col gap-2.5">
+            <Link
+              to="/auth/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full text-center px-4 py-2 text-sm font-medium text-[#0F172A] border border-[#E2E5EB] rounded-md"
+            >
+              Sign In
+            </Link>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
-                navigate(getDashboardLink());
+                navigate(isAuthenticated ? getDashboardLink() : '/auth/login');
               }}
-              className="w-full text-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg"
+              className="w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[#1E40AF] rounded-md cursor-pointer"
             >
-              Launch Portal ({role})
+              Launch Portal
             </button>
           </div>
         </div>

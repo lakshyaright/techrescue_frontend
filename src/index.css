@@ -1,16 +1,56 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  :root {
+    --surface-canvas: #F5F6F8;
+    --surface-card: #FFFFFF;
+    --surface-obsidian: #0C1017;
+    --surface-graphite: #131924;
+    --border-hairline: #E2E5EB;
+    --accent-cobalt: #1E40AF;
+    --accent-cobalt-hover: #1E3A8A;
   }
-  
+
+  body {
+    font-family: 'Public Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-canvas);
+    color: #0F172A;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Bricolage Grotesque', 'Public Sans', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
   .font-mono, code, kbd, samp, pre {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Custom scrollbars for high-density SaaS tables */
+/* Subtle architectural precision dot-grid for hero and editorial framing */
+.bg-arch-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-arch-grid-dark {
+  background-image: radial-gradient(rgba(226, 232, 240, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Crisp tabular numeral utility */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Balanced display headings */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Precision scrollbars for high-density operational views */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -19,10 +59,18 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #CBD5E1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #94A3B8;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

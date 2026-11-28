@@ -6,7 +6,7 @@ import { Footer } from './Footer';
 
 export const PublicLayout: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F5F6F8] text-[#0F172A] font-sans">
       <DemoBanner />
       <Navbar />
       <main className="flex-1">
