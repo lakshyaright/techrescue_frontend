@@ -1,576 +1,883 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useData } from '../../context/DataContext';
-import { QueryTicket } from '../../types';
 import {
+  FileText,
+  Layers,
+  Paperclip,
+  MapPin,
   ArrowRight,
   ArrowLeft,
-  CheckCircle2,
-  ShieldCheck,
-  FileText,
-  Trash2,
+  Check,
+  Upload,
+  X,
   AlertCircle,
-  Zap,
-  Loader2
+  Send,
+  ShieldCheck,
+  Clock
 } from 'lucide-react';
-import { PriorityBadge } from '../../components/common/Badge';
+import { useData } from '../../context/DataContext';
+import { useAuth } from '../../context/AuthContext';
+import {
+  QueryTicket,
+  TicketCategory,
+  TicketPriority,
+  TicketAttachment
+} from '../../types';
+
+const SUBCATEGORIES_BY_CATEGORY: Record<TicketCategory, string[]> = {
+  'Cloud Infrastructure': [
+    'Virtual Machine / Compute Outage',
+    'Cloud Storage & Backup',
+    'Kubernetes / Container Orchestration',
+    'IAM & Access Configuration',
+    'Cloud Networking & Load Balancer'
+  ],
+  'Network & Firewall': [
+    'Office Wi-Fi / LAN Connectivity',
+    'VPN & Remote Access',
+    'Firewall Rule & Port Configuration',
+    'Router / Switch Hardware Issue',
+    'ISP / WAN Link Degradation'
+  ],
+  'Security & Compliance': [
+    'Endpoint Security & Antivirus',
+    'Suspicious Activity / Phishing',
+    'SSL / Certificate Management',
+    'Compliance Audit & Policy Setup',
+    'MFA / Identity Lockout'
+  ],
+  'Hardware & Servers': [
+    'Workstation / Laptop Failure',
+    'Physical Server Hardware Fault',
+    'Printer / Peripheral Setup',
+    'BIOS / Firmware & Driver Issue',
+    'On-Site Hardware Replacement'
+  ],
+  'Software & DevOps': [
+    'Enterprise Application Error',
+    'Email / Productivity Suite Issue',
+    'CI/CD Pipeline & Deployment',
+    'Database Performance & Access',
+    'OS Patching & Software Installation'
+  ],
+  'Datacenter & Storage': [
+    'SAN / NAS Storage Array Alert',
+    'Rack Power / UPS & Cooling',
+    'Disaster Recovery & Failover',
+    'Tape / Offsite Backup Restore',
+    'Fiber Channel & Cabling'
+  ]
+};
+
+const CATEGORIES = Object.keys(SUBCATEGORIES_BY_CATEGORY) as TicketCategory[];
+
+const CATEGORY_TO_ASSIGNMENT_GROUP: Record<TicketCategory, QueryTicket['assignmentGroup']> = {
+  'Cloud Infrastructure': 'Cloud Operations',
+  'Software & DevOps': 'Cloud Operations',
+  'Network & Firewall': 'Core Networking',
+  'Security & Compliance': 'Information Security',
+  'Hardware & Servers': 'Desktop & Hardware Engineering',
+  'Datacenter & Storage': 'Desktop & Hardware Engineering'
+};
+
+const CATEGORY_TO_ENVIRONMENT: Record<TicketCategory, QueryTicket['environment']> = {
+  'Cloud Infrastructure': 'Azure Cloud',
+  'Software & DevOps': 'Hybrid Cloud',
+  'Network & Firewall': 'Corporate Office LAN',
+  'Security & Compliance': 'Hybrid Cloud',
+  'Hardware & Servers': 'Corporate Office LAN',
+  'Datacenter & Storage': 'On-Premises Datacenter'
+};
+
+const PRIORITY_OPTIONS: {
+  value: TicketPriority;
+  label: string;
+  sla: string;
+  description: string;
+  impact: QueryTicket['impact'];
+  urgency: QueryTicket['urgency'];
+}[] = [
+  {
+    value: 'LOW',
+    label: 'Low',
+    sla: '24h target',
+    description: 'Minor issue or general guidance with no business disruption.',
+    impact: 'LOW',
+    urgency: 'LOW'
+  },
+  {
+    value: 'MEDIUM',
+    label: 'Medium',
+    sla: '12h target',
+    description: 'Single user or non-critical workflow affected; workaround exists.',
+    impact: 'MEDIUM',
+    urgency: 'MEDIUM'
+  },
+  {
+    value: 'HIGH',
+    label: 'High',
+    sla: '4h target',
+    description: 'Team or core service degraded; prompt technical intervention needed.',
+    impact: 'HIGH',
+    urgency: 'HIGH'
+  },
+  {
+    value: 'CRITICAL',
+    label: 'Critical',
+    sla: '2h target',
+    description: 'Organization-wide outage or severe security/production incident.',
+    impact: 'ENTERPRISE',
+    urgency: 'EMERGENCY'
+  }
+];
+
+const PHASES = [
+  {
+    number: 1 as const,
+    title: 'Issue Details',
+    subtitle: 'Understand what problem you are facing',
+    icon: FileText
+  },
+  {
+    number: 2 as const,
+    title: 'Issue Classification',
+    subtitle: 'Identify the issue type and its urgency',
+    icon: Layers
+  },
+  {
+    number: 3 as const,
+    title: 'Additional Information',
+    subtitle: 'Optional office location and attachments',
+    icon: Paperclip
+  }
+];
+
+const formatFileSize = (bytes: number): string => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
 
 export const RaiseQuery: React.FC = () => {
   const navigate = useNavigate();
   const { createTicket } = useData();
+  const { currentUser } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
+  const [currentPhase, setCurrentPhase] = useState<1 | 2 | 3>(1);
   const [ticketType, setTicketType] = useState<'INC' | 'SER'>('INC');
 
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<QueryTicket['category']>('Cloud Infrastructure');
-  const [subcategory, setSubcategory] = useState('Virtual Network & Peering');
-  const [targetAsset, setTargetAsset] = useState('');
-  const [impact, setImpact] = useState<QueryTicket['impact']>('HIGH');
-  const [urgency, setUrgency] = useState<QueryTicket['urgency']>('HIGH');
+  // Phase 1 – Issue Details
+  const [subject, setSubject] = useState('');
+  const [description, setDescription] = useState('');
 
-  const [shortDescription, setShortDescription] = useState('');
-  const [detailedDescription, setDetailedDescription] = useState('');
-  const [environment, setEnvironment] = useState<QueryTicket['environment']>('Azure Cloud');
-  const [datacenterRegion, setDatacenterRegion] = useState('AWS ap-south-1 (Mumbai)');
-  const [assignmentGroup, setAssignmentGroup] = useState<QueryTicket['assignmentGroup']>('Cloud Operations');
-  const [attachments, setAttachments] = useState<{ id: string; name: string; size: string; type: string; uploadedBy: string; uploadedAt: string }[]>([]);
+  // Phase 2 – Issue Classification
+  const [category, setCategory] = useState<TicketCategory | ''>('');
+  const [subcategory, setSubcategory] = useState('');
+  const [priority, setPriority] = useState<TicketPriority>('MEDIUM');
 
-  const [simulatedFile, setSimulatedFile] = useState('');
-  const [termsAccepted, setTermsAccepted] = useState(true);
+  // Phase 3 – Additional Information
+  const [locationOffice, setLocationOffice] = useState('');
+  const [attachments, setAttachments] = useState<TicketAttachment[]>([]);
 
-  const computePriority = (): QueryTicket['priority'] => {
-    if (ticketType === 'SER') {
-      if (impact === 'ENTERPRISE') return 'HIGH';
-      return 'MEDIUM';
+  // UI state
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const validatePhase1 = (): boolean => {
+    const errors: Record<string, string> = {};
+    if (!subject.trim()) {
+      errors.subject = 'Please enter a subject or short description of the issue.';
+    } else if (subject.trim().length < 5) {
+      errors.subject = 'Subject should be at least 5 characters.';
     }
-    if (impact === 'ENTERPRISE' || urgency === 'EMERGENCY') return 'CRITICAL';
-    if (impact === 'HIGH' && urgency === 'HIGH') return 'HIGH';
-    if (impact === 'HIGH' || urgency === 'HIGH') return 'HIGH';
-    if (impact === 'MEDIUM' && urgency === 'MEDIUM') return 'MEDIUM';
-    if (impact === 'MEDIUM' || urgency === 'MEDIUM') return 'MEDIUM';
-    return 'LOW';
+    if (!description.trim()) {
+      errors.description = 'Please describe the problem so our team can understand it clearly.';
+    } else if (description.trim().length < 10) {
+      errors.description = 'Please provide a bit more detail (at least 10 characters).';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
-  const priority = computePriority();
+  const validatePhase2 = (): boolean => {
+    const errors: Record<string, string> = {};
+    if (!category) {
+      errors.category = 'Please select an issue category.';
+    }
+    if (!subcategory) {
+      errors.subcategory = 'Please select a subcategory.';
+    }
+    if (!priority) {
+      errors.priority = 'Please choose a priority level.';
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
-  const getEstimatedCost = () => {
-    if (ticketType === 'SER') return 2500;
-    switch (priority) {
-      case 'CRITICAL': return 6500;
-      case 'HIGH': return 4500;
-      case 'MEDIUM': return 3500;
-      case 'LOW': return 2000;
+  const handleNextPhase = () => {
+    setSubmitError(null);
+    if (currentPhase === 1 && validatePhase1()) {
+      setCurrentPhase(2);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (currentPhase === 2 && validatePhase2()) {
+      setCurrentPhase(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const estimatedCost = getEstimatedCost();
-
-  const getSlaHours = () => {
-    if (ticketType === 'SER') return '24 Hours SLA';
-    if (priority === 'CRITICAL') return '2.0 Hours Emergency SLA';
-    if (priority === 'HIGH') return '4.0 Hours High-Priority SLA';
-    return '12.0 Hours Standard SLA';
+  const handlePrevPhase = () => {
+    setFieldErrors({});
+    setSubmitError(null);
+    if (currentPhase > 1) {
+      setCurrentPhase((prev) => (prev - 1) as 1 | 2 | 3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
-  const handleAddAttachment = () => {
-    if (!simulatedFile.trim()) return;
-    const newAtt = {
-      id: `att-${Date.now()}`,
-      name: simulatedFile.trim(),
-      size: `${(Math.random() * 2 + 0.5).toFixed(1)} MB`,
-      type: simulatedFile.endsWith('.pcap') ? 'application/vnd.tcpdump.pcap' : 'text/plain',
-      uploadedBy: 'Client Operator',
-      uploadedAt: new Date().toISOString()
-    };
-    setAttachments(prev => [...prev, newAtt]);
-    setSimulatedFile('');
+  const handlePhaseJump = (targetPhase: 1 | 2 | 3) => {
+    setSubmitError(null);
+    if (targetPhase < currentPhase) {
+      setFieldErrors({});
+      setCurrentPhase(targetPhase);
+      return;
+    }
+    if (targetPhase === 2 && validatePhase1()) {
+      setCurrentPhase(2);
+    } else if (targetPhase === 3 && validatePhase1() && validatePhase2()) {
+      setCurrentPhase(3);
+    }
   };
 
-  const handleRemoveAttachment = (id: string) => {
-    setAttachments(prev => prev.filter(a => a.id !== id));
+  const handleCategoryChange = (selected: TicketCategory | '') => {
+    setCategory(selected);
+    setSubcategory(selected ? SUBCATEGORIES_BY_CATEGORY[selected][0] : '');
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.category;
+      delete next.subcategory;
+      return next;
+    });
   };
 
-  const handleFinalSubmit = async () => {
-    if (!termsAccepted) return;
-    setIsSubmitting(true);
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const now = new Date().toISOString();
+    const uploader = currentUser?.name || 'Client';
+
+    const newItems: TicketAttachment[] = Array.from(files).map((file, idx) => ({
+      id: `att-${Date.now()}-${idx}`,
+      name: file.name,
+      size: formatFileSize(file.size),
+      type: file.type || 'application/octet-stream',
+      uploadedBy: uploader,
+      uploadedAt: now
+    }));
+
+    setAttachments((prev) => [...prev, ...newItems]);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const removeAttachment = (id: string) => {
+    setAttachments((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setSubmitError(null);
 
-    const fullDetails = `${detailedDescription}\n\n[Affected Asset/Hostname]: ${targetAsset || 'N/A'}\n[Region/Datacenter]: ${datacenterRegion}`;
+    if (!validatePhase1()) {
+      setCurrentPhase(1);
+      return;
+    }
+    if (!validatePhase2() || !category) {
+      setCurrentPhase(2);
+      return;
+    }
 
-    const res = await createTicket({
-      title,
-      category,
-      subcategory,
-      impact,
-      urgency,
-      shortDescription,
-      detailedDescription: fullDetails,
-      environment,
-      assignmentGroup,
-      ticketType,
-      attachments
-    });
+    const selectedPriorityConfig =
+      PRIORITY_OPTIONS.find((p) => p.value === priority) || PRIORITY_OPTIONS[1];
 
-    setIsSubmitting(false);
+    const trimmedLocation = locationOffice.trim();
+    const fullDescription = trimmedLocation
+      ? `${description.trim()}\n\nLocation / Office: ${trimmedLocation}`
+      : description.trim();
 
-    if (res.success && res.ticket) {
-      navigate(`/client/query/${res.ticket.id}`);
-    } else {
-      setSubmitError(res.error || 'Failed to submit query to database.');
+    setIsSubmitting(true);
+    try {
+      const res = await createTicket({
+        title: subject.trim(),
+        shortDescription: subject.trim(),
+        detailedDescription: fullDescription,
+        category,
+        subcategory,
+        impact: selectedPriorityConfig.impact,
+        urgency: selectedPriorityConfig.urgency,
+        environment: CATEGORY_TO_ENVIRONMENT[category],
+        assignmentGroup: CATEGORY_TO_ASSIGNMENT_GROUP[category],
+        ticketType,
+        attachments
+      });
+
+      if (res.success && res.ticket) {
+        navigate(`/client/query/${res.ticket.id}`);
+      } else {
+        setSubmitError(res.error || 'Could not create ticket. Please try again.');
+      }
+    } catch (err: any) {
+      setSubmitError(err?.message || 'Unexpected error while submitting your ticket.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
+  const selectedPriorityMeta =
+    PRIORITY_OPTIONS.find((p) => p.value === priority) || PRIORITY_OPTIONS[1];
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="border-b border-[#DCE5DF] pb-5 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#059669] font-semibold block mb-1">
-              ITIL Intake Protocol
-            </span>
-            <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#111C17]">
-              Raise IT Ticket & Incident Intake
-            </h1>
-            <p className="text-xs text-[#52645B] mt-1">
-              Structured INC / SER classification with deterministic SLA computation and escrow vault protection
-            </p>
-          </div>
-          <span className="font-mono text-xs font-semibold text-[#52645B] tabular-nums">
-            STEP 0{step} / 03
-          </span>
+    <div className="max-w-4xl mx-auto pb-12">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#059669] mb-1">
+            Ticket Creation
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#111C17] tracking-tight">
+            Raise a Support Query
+          </h1>
+          <p className="text-sm text-[#52645B] mt-1">
+            Complete the 3 phases below to route your issue to the right IT specialist.
+          </p>
         </div>
 
-        {/* 3-Segment Emerald Stepper */}
-        <div className="grid grid-cols-3 card-3d-static rounded-xl divide-x divide-[#DCE5DF] overflow-hidden text-xs">
-          {[
-            { num: 1, title: 'Classification & Asset' },
-            { num: 2, title: 'Diagnostic Scope' },
-            { num: 3, title: 'SLA & Escrow Vault' }
-          ].map((s) => (
-            <div
-              key={s.num}
-              className={`px-3.5 py-3 flex items-center gap-2.5 ${
-                step === s.num
-                  ? 'bg-[#059669] text-white font-semibold'
-                  : step > s.num
-                  ? 'bg-[#ECFDF5] text-[#047857] font-semibold'
-                  : 'text-[#7A8F84]'
-              }`}
-            >
-              <span className="font-mono text-[11px]">0{s.num}</span>
-              <span className="truncate">{s.title}</span>
-            </div>
-          ))}
+        {/* Ticket Type Switcher */}
+        <div
+          className="inline-flex bg-[#F4F7F5] border border-[#D7E3DC] rounded-lg p-1 self-start sm:self-auto"
+          role="group"
+          aria-label="Ticket Type"
+        >
+          <button
+            type="button"
+            onClick={() => setTicketType('INC')}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+              ticketType === 'INC'
+                ? 'bg-[#059669] text-white'
+                : 'text-[#52645B] hover:text-[#111C17]'
+            }`}
+          >
+            Incident (INC)
+          </button>
+          <button
+            type="button"
+            onClick={() => setTicketType('SER')}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+              ticketType === 'SER'
+                ? 'bg-[#059669] text-white'
+                : 'text-[#52645B] hover:text-[#111C17]'
+            }`}
+          >
+            Service Request (SER)
+          </button>
         </div>
       </div>
 
-      {submitError && (
-        <div className="p-3.5 bg-[#F4F7F5] border border-[#111C17]/25 rounded-xl text-[#111C17] text-xs flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{submitError}</span>
-        </div>
-      )}
+      {/* 3-Phase Progress Stepper */}
+      <div className="bg-white border border-[#D7E3DC] rounded-xl p-4 sm:p-5 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {PHASES.map((phase) => {
+            const isActive = currentPhase === phase.number;
+            const isCompleted = currentPhase > phase.number;
+            const Icon = phase.icon;
 
-      {/* STEP 1 */}
-      {step === 1 && (
-        <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-6">
-          <div>
-            <label className="block font-mono text-[11px] font-semibold text-[#7A8F84] uppercase tracking-wider mb-2.5">
-              Ticket Classification
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            return (
               <button
+                key={phase.number}
                 type="button"
-                onClick={() => setTicketType('INC')}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                  ticketType === 'INC'
-                    ? 'border-[#059669] bg-[#ECFDF5] text-[#111C17]'
-                    : 'card-3d text-[#52645B]'
+                onClick={() => handlePhaseJump(phase.number)}
+                className={`flex items-start gap-3 p-3 rounded-lg border text-left transition-colors ${
+                  isActive
+                    ? 'bg-[#ECFDF5] border-[#059669]'
+                    : isCompleted
+                    ? 'bg-[#F4F7F5] border-[#B7D9C8] hover:border-[#059669]'
+                    : 'bg-white border-[#E4ECE7] hover:border-[#C5D6CC]'
                 }`}
               >
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-xs bg-[#047857] text-white font-mono text-[11px] font-semibold">
-                      INC
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${
+                    isActive
+                      ? 'bg-[#059669] text-white'
+                      : isCompleted
+                      ? 'bg-[#047857] text-white'
+                      : 'bg-[#F4F7F5] text-[#52645B] border border-[#D7E3DC]'
+                  }`}
+                >
+                  {isCompleted ? <Check className="w-4 h-4" /> : phase.number}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <Icon
+                      className={`w-3.5 h-3.5 shrink-0 ${
+                        isActive || isCompleted ? 'text-[#059669]' : 'text-[#6B7E74]'
+                      }`}
+                    />
+                    <span
+                      className={`text-xs font-semibold uppercase tracking-wide ${
+                        isActive ? 'text-[#047857]' : 'text-[#52645B]'
+                      }`}
+                    >
+                      Phase {phase.number}
                     </span>
-                    <span className="font-display font-bold text-sm text-[#111C17]">Incident (Break / Fix)</span>
                   </div>
-                  {ticketType === 'INC' && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
-                </div>
-                <p className="text-xs text-[#52645B] leading-relaxed">
-                  Unplanned service disruption, production outage, latency spike, or network failure.
-                </p>
-                <div className="mt-2.5 font-mono text-[10px] text-[#047857] font-semibold">
-                  Prefix: INC-2026-XXXX · Rapid 2–4h SLA
+                  <p className="text-sm font-semibold text-[#111C17] mt-0.5 truncate">
+                    {phase.title}
+                  </p>
+                  <p className="text-xs text-[#52645B] mt-0.5 line-clamp-1">
+                    {phase.subtitle}
+                  </p>
                 </div>
               </button>
-
-              <button
-                type="button"
-                onClick={() => setTicketType('SER')}
-                className={`p-4 rounded-xl border text-left transition-all cursor-pointer ${
-                  ticketType === 'SER'
-                    ? 'border-[#059669] bg-[#ECFDF5] text-[#111C17]'
-                    : 'card-3d text-[#52645B]'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-xs bg-[#059669] text-white font-mono text-[11px] font-semibold">
-                      SER
-                    </span>
-                    <span className="font-display font-bold text-sm text-[#111C17]">Service Request</span>
-                  </div>
-                  {ticketType === 'SER' && <CheckCircle2 className="w-4 h-4 text-[#059669]" />}
-                </div>
-                <p className="text-xs text-[#52645B] leading-relaxed">
-                  Planned provisioning, cloud VM rollout, access change, migration, or TLS setup.
-                </p>
-                <div className="mt-2.5 font-mono text-[10px] text-[#047857] font-semibold">
-                  Prefix: SER-2026-XXXX · Standard 24h SLA
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
-              Ticket Summary / Title <span className="text-[#059669]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={
-                ticketType === 'INC'
-                  ? 'e.g. Production Redis Cluster failover stalled during peak traffic'
-                  : 'e.g. Provision staging Kubernetes ingress controller with TLS'
-              }
-              className="w-full px-3.5 py-2.5 text-[13px] rounded-lg input-3d"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Target Host / IP / Cluster ARN
-              </label>
-              <input
-                type="text"
-                value={targetAsset}
-                onChange={(e) => setTargetAsset(e.target.value)}
-                placeholder="e.g. 10.20.14.88 / prod-db-replica-01"
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Cloud Region / Datacenter Facility
-              </label>
-              <select
-                value={datacenterRegion}
-                onChange={(e) => setDatacenterRegion(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              >
-                <option value="AWS ap-south-1 (Mumbai)">AWS ap-south-1 (Mumbai)</option>
-                <option value="Azure Central India (Pune)">Azure Central India (Pune)</option>
-                <option value="GCP asia-south1 (Delhi)">GCP asia-south1 (Delhi)</option>
-                <option value="Equinix Tier-3 Datacenter (Mumbai)">Equinix Tier-3 Datacenter (Mumbai)</option>
-                <option value="Netmagic Datacenter (Bangalore)">Netmagic Datacenter (Bangalore)</option>
-                <option value="Hybrid On-Premise Rack">Hybrid On-Premise Rack</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Infrastructure Domain
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              >
-                <option value="Cloud Infrastructure">Cloud Infrastructure</option>
-                <option value="Network & Firewall">Network & Firewall</option>
-                <option value="Security & Compliance">Security & Compliance</option>
-                <option value="Hardware & Servers">Hardware & Servers</option>
-                <option value="Software & DevOps">Software & DevOps</option>
-                <option value="Datacenter & Storage">Datacenter & Storage</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Component Subcategory
-              </label>
-              <input
-                type="text"
-                value={subcategory}
-                onChange={(e) => setSubcategory(e.target.value)}
-                placeholder="e.g. BGP Routing, Docker Ingress, TLS Handshake"
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              />
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-[#E4ECE7] flex justify-end">
-            <button
-              type="button"
-              disabled={!title.trim()}
-              onClick={() => setStep(2)}
-              className="px-5 py-2.5 btn-3d-green rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <span>Next: Diagnostic Scope</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
+            );
+          })}
         </div>
-      )}
+      </div>
 
-      {/* STEP 2 */}
-      {step === 2 && (
-        <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Execution Environment
-              </label>
-              <select
-                value={environment}
-                onChange={(e) => setEnvironment(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              >
-                <option value="Azure Cloud">Azure Cloud (Enterprise Tenant)</option>
-                <option value="AWS Enterprise">AWS Enterprise (Multi-Account Org)</option>
-                <option value="Google Cloud (GCP)">Google Cloud (GCP)</option>
-                <option value="On-Premises Datacenter">On-Premises Datacenter</option>
-                <option value="Hybrid Multi-Cloud">Hybrid Multi-Cloud</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Target Specialist Group
-              </label>
-              <select
-                value={assignmentGroup}
-                onChange={(e) => setAssignmentGroup(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              >
-                <option value="Cloud Operations">Cloud Operations & SRE</option>
-                <option value="Network Infrastructure">Network Infrastructure & BGP</option>
-                <option value="Cyber Security SOC">Cyber Security & Firewall Team</option>
-                <option value="Datacenter Hardware">Datacenter Hardware & Field Tech</option>
-              </select>
-            </div>
-          </div>
-
+      {/* Main Phase Form Card */}
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white border border-[#D7E3DC] rounded-xl overflow-hidden"
+        noValidate
+      >
+        {/* Phase Banner Header */}
+        <div className="px-6 py-5 border-b border-[#E4ECE7] bg-[#F8FBF9] flex items-center justify-between gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
-              Concise Problem Statement <span className="text-[#059669]">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={shortDescription}
-              onChange={(e) => setShortDescription(e.target.value)}
-              placeholder="e.g. Ingress gateway dropping 30% of incoming TCP packets on Port 443"
-              className="w-full px-3.5 py-2.5 text-[13px] rounded-lg input-3d"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
-              Diagnostic Trace, Error Codes & Repro Steps
-            </label>
-            <textarea
-              rows={5}
-              value={detailedDescription}
-              onChange={(e) => setDetailedDescription(e.target.value)}
-              placeholder="Paste stack traces, syslog lines, traceroute snippets, or error outputs..."
-              className="w-full px-3.5 py-2.5 text-xs font-mono rounded-lg input-3d"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-[#111C17]">
-              Reference Diagnostic Artifacts (pcap, syslog, topology)
-            </label>
-            <div className="flex gap-2 text-xs">
-              <input
-                type="text"
-                value={simulatedFile}
-                onChange={(e) => setSimulatedFile(e.target.value)}
-                placeholder="e.g. gateway_error.log, tcpdump.pcap"
-                className="flex-1 px-3.5 py-2 rounded-lg input-3d"
-              />
-              <button
-                type="button"
-                onClick={handleAddAttachment}
-                className="px-4 py-2 btn-3d-white font-semibold rounded-lg shrink-0 cursor-pointer text-xs"
-              >
-                Attach
-              </button>
-            </div>
-
-            {attachments.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {attachments.map((att) => (
-                  <div key={att.id} className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#ECFDF5] border border-[#C6EBD9] rounded-lg text-xs font-mono text-[#065F46]">
-                    <FileText className="w-3.5 h-3.5 text-[#059669]" />
-                    <span>{att.name}</span>
-                    <button type="button" onClick={() => handleRemoveAttachment(att.id)} className="text-[#52645B] hover:text-[#111C17] cursor-pointer">
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-[#E4ECE7] flex justify-between">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="px-4 py-2.5 btn-3d-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              disabled={!shortDescription.trim()}
-              onClick={() => setStep(3)}
-              className="px-5 py-2.5 btn-3d-green rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <span>Next: SLA & Escrow</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* STEP 3 */}
-      {step === 3 && (
-        <div className="card-3d-static p-6 sm:p-7 rounded-xl space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Business Impact
-              </label>
-              <select
-                value={impact}
-                onChange={(e) => setImpact(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              >
-                <option value="ENTERPRISE">ENTERPRISE — Core Revenue / Data At Risk</option>
-                <option value="HIGH">HIGH — Critical Branch / Cluster Offline</option>
-                <option value="MEDIUM">MEDIUM — Single Workload Impaired</option>
-                <option value="LOW">LOW — Non-blocking Minor Glitch</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-[#111C17] mb-1.5">
-                Urgency Level
-              </label>
-              <select
-                value={urgency}
-                onChange={(e) => setUrgency(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 rounded-lg input-3d"
-              >
-                <option value="EMERGENCY">EMERGENCY — Complete Production Halt</option>
-                <option value="HIGH">HIGH — Immediate Resolution Required</option>
-                <option value="MEDIUM">MEDIUM — Standard Business SLA</option>
-                <option value="LOW">LOW — Scheduled Maintenance Window</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-[#F4F7F5] border border-[#DCE5DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div>
-              <span className="font-mono text-[10px] text-[#7A8F84] uppercase tracking-wider block">
-                Calculated Priority Guarantee
-              </span>
-              <div className="flex items-center gap-2.5 mt-1">
-                <span className="font-display font-bold text-sm text-[#111C17]">
-                  {ticketType === 'INC' ? 'Incident Severity' : 'Service Priority'}
-                </span>
-                <PriorityBadge priority={priority} />
-              </div>
-            </div>
-            <div className="sm:text-right">
-              <span className="font-semibold text-[#047857] block">{getSlaHours()}</span>
-              <span className="text-[11px] text-[#52645B] font-mono">15m initial response lock</span>
-            </div>
-          </div>
-
-          {/* 3D Emerald Escrow Vault Panel */}
-          <div className="p-5 rounded-xl panel-3d-green text-white space-y-2 text-xs">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-100 shrink-0" />
-                <span className="font-display font-bold text-sm">Escrow Vault Hold Estimate</span>
-              </div>
-              <span className="font-mono text-xl font-semibold text-white tabular-nums">
-                ₹{estimatedCost.toLocaleString('en-IN')}
-              </span>
-            </div>
-            <p className="text-[11px] text-emerald-50/90 leading-relaxed">
-              Funds remain protected inside the TechRescue Enterprise Escrow Vault and are disbursed only after you confirm resolution inside the ticket workspace.
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#059669]">
+              Phase {currentPhase} of 3
+            </p>
+            <h2 className="text-lg font-bold text-[#111C17] mt-0.5">
+              {currentPhase === 1 && 'Phase 1 – Issue Details'}
+              {currentPhase === 2 && 'Phase 2 – Issue Classification'}
+              {currentPhase === 3 && 'Phase 3 – Additional Information'}
+            </h2>
+            <p className="text-sm text-[#52645B] mt-0.5">
+              {currentPhase === 1 && 'Purpose: Understand what problem the user is facing.'}
+              {currentPhase === 2 && 'Purpose: Identify the issue type and its urgency.'}
+              {currentPhase === 3 &&
+                'Add optional office/site details or supporting attachments before submitting.'}
             </p>
           </div>
-
-          <label className="p-3.5 bg-[#F4F7F5] rounded-lg border border-[#DCE5DF] text-xs flex items-start gap-2.5 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={termsAccepted}
-              onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="mt-0.5 rounded cursor-pointer accent-[#059669]"
-            />
-            <span className="text-[#52645B] leading-relaxed">
-              I authorize initiating dispatch for <strong className="text-[#111C17]">{ticketType} — {title || 'Ticket'}</strong> under Enterprise SLA Terms and Escrow Protection.
-            </span>
-          </label>
-
-          <div className="pt-4 border-t border-[#E4ECE7] flex justify-between">
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="px-4 py-2.5 btn-3d-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              disabled={isSubmitting || !termsAccepted}
-              onClick={handleFinalSubmit}
-              className="px-6 py-2.5 btn-3d-green rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Committing to Database...</span>
-                </>
-              ) : (
-                <>
-                  <Zap className="w-4 h-4" />
-                  <span>Submit {ticketType} & Lock Escrow</span>
-                </>
-              )}
-            </button>
-          </div>
+          <span className="hidden sm:inline-flex items-center text-xs font-medium text-[#52645B] bg-white border border-[#D7E3DC] rounded-md px-2.5 py-1">
+            {currentPhase === 3 ? 'Optional Details' : 'Required Fields'}
+          </span>
         </div>
-      )}
+
+        {/* Error Alert */}
+        {submitError && (
+          <div className="mx-6 mt-5 p-3.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-2.5 text-sm text-[#991B1B]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
+        {/* Phase Body */}
+        <div className="p-6 space-y-6">
+          {/* PHASE 1: ISSUE DETAILS */}
+          {currentPhase === 1 && (
+            <>
+              <div>
+                <label
+                  htmlFor="ticket-subject"
+                  className="block text-sm font-semibold text-[#111C17] mb-1.5"
+                >
+                  Subject / Short Description <span className="text-[#059669]">*</span>
+                </label>
+                <input
+                  id="ticket-subject"
+                  type="text"
+                  value={subject}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    if (fieldErrors.subject) {
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.subject;
+                        return next;
+                      });
+                    }
+                  }}
+                  placeholder="e.g. Unable to connect to corporate VPN from Mumbai branch office"
+                  maxLength={160}
+                  className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] placeholder:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] ${
+                    fieldErrors.subject ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
+                  }`}
+                  required
+                />
+                <div className="flex items-center justify-between mt-1.5">
+                  {fieldErrors.subject ? (
+                    <p className="text-xs text-[#DC2626]">{fieldErrors.subject}</p>
+                  ) : (
+                    <p className="text-xs text-[#6B7E74]">
+                      Write a concise one-line summary of the issue.
+                    </p>
+                  )}
+                  <span className="text-xs text-[#6B7E74]">{subject.length}/160</span>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="ticket-description"
+                  className="block text-sm font-semibold text-[#111C17] mb-1.5"
+                >
+                  Description <span className="text-[#059669]">*</span>
+                </label>
+                <textarea
+                  id="ticket-description"
+                  rows={6}
+                  value={description}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    if (fieldErrors.description) {
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.description;
+                        return next;
+                      });
+                    }
+                  }}
+                  placeholder="Describe what happened, any error messages observed, when the problem started, and which users or systems are affected..."
+                  className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] placeholder:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] resize-y ${
+                    fieldErrors.description ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
+                  }`}
+                  required
+                />
+                {fieldErrors.description ? (
+                  <p className="text-xs text-[#DC2626] mt-1.5">{fieldErrors.description}</p>
+                ) : (
+                  <p className="text-xs text-[#6B7E74] mt-1.5">
+                    Include exact error messages or troubleshooting steps already attempted.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* PHASE 2: ISSUE CLASSIFICATION */}
+          {currentPhase === 2 && (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Category */}
+                <div>
+                  <label
+                    htmlFor="ticket-category"
+                    className="block text-sm font-semibold text-[#111C17] mb-1.5"
+                  >
+                    Category <span className="text-[#059669]">*</span>
+                  </label>
+                  <select
+                    id="ticket-category"
+                    value={category}
+                    onChange={(e) => handleCategoryChange(e.target.value as TicketCategory | '')}
+                    className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] ${
+                      fieldErrors.category ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
+                    }`}
+                    required
+                  >
+                    <option value="">Select issue category</option>
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.category && (
+                    <p className="text-xs text-[#DC2626] mt-1.5">{fieldErrors.category}</p>
+                  )}
+                </div>
+
+                {/* Subcategory */}
+                <div>
+                  <label
+                    htmlFor="ticket-subcategory"
+                    className="block text-sm font-semibold text-[#111C17] mb-1.5"
+                  >
+                    Subcategory <span className="text-[#059669]">*</span>
+                  </label>
+                  <select
+                    id="ticket-subcategory"
+                    value={subcategory}
+                    disabled={!category}
+                    onChange={(e) => {
+                      setSubcategory(e.target.value);
+                      if (fieldErrors.subcategory) {
+                        setFieldErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.subcategory;
+                          return next;
+                        });
+                      }
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] disabled:bg-[#F4F7F5] disabled:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] ${
+                      fieldErrors.subcategory ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
+                    }`}
+                    required
+                  >
+                    {!category ? (
+                      <option value="">Select a category first</option>
+                    ) : (
+                      SUBCATEGORIES_BY_CATEGORY[category].map((sub) => (
+                        <option key={sub} value={sub}>
+                          {sub}
+                        </option>
+                      ))
+                    )}
+                  </select>
+                  {fieldErrors.subcategory && (
+                    <p className="text-xs text-[#DC2626] mt-1.5">{fieldErrors.subcategory}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Priority Selection */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-semibold text-[#111C17]">
+                    Priority <span className="text-[#059669]">*</span>
+                  </label>
+                  <span className="text-xs text-[#52645B] inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-[#059669]" />
+                    Selected SLA: {ticketType === 'SER' ? '24h standard' : selectedPriorityMeta.sla}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {PRIORITY_OPTIONS.map((opt) => {
+                    const isSelected = priority === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setPriority(opt.value)}
+                        className={`p-4 rounded-lg border text-left transition-colors ${
+                          isSelected
+                            ? 'bg-[#ECFDF5] border-[#059669]'
+                            : 'bg-white border-[#D7E3DC] hover:border-[#059669]/60'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                                isSelected
+                                  ? 'border-[#059669] bg-[#059669]'
+                                  : 'border-[#B7C9BF] bg-white'
+                              }`}
+                            >
+                              {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                            </span>
+                            <span className="text-sm font-bold text-[#111C17]">{opt.label}</span>
+                          </div>
+                          <span
+                            className={`text-xs font-semibold px-2 py-0.5 rounded border ${
+                              isSelected
+                                ? 'bg-white text-[#047857] border-[#A7F3D0]'
+                                : 'bg-[#F4F7F5] text-[#52645B] border-[#E4ECE7]'
+                            }`}
+                          >
+                            {opt.sla}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#52645B] mt-2 leading-relaxed">
+                          {opt.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+                {fieldErrors.priority && (
+                  <p className="text-xs text-[#DC2626] mt-1.5">{fieldErrors.priority}</p>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* PHASE 3: ADDITIONAL INFORMATION */}
+          {currentPhase === 3 && (
+            <>
+              {/* Location / Office (Optional) */}
+              <div>
+                <label
+                  htmlFor="ticket-location"
+                  className="block text-sm font-semibold text-[#111C17] mb-1.5"
+                >
+                  Location / Office{' '}
+                  <span className="text-xs font-normal text-[#6B7E74]">(Optional)</span>
+                </label>
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-[#6B7E74] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="ticket-location"
+                    type="text"
+                    value={locationOffice}
+                    onChange={(e) => setLocationOffice(e.target.value)}
+                    placeholder="e.g. Bengaluru HQ – 4th Floor, Server Room B, or Remote"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] placeholder:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
+                  />
+                </div>
+                <p className="text-xs text-[#6B7E74] mt-1.5">
+                  Helpful if an on-site field engineer or branch-specific check is required.
+                </p>
+              </div>
+
+              {/* Attachment (Optional) */}
+              <div>
+                <label className="block text-sm font-semibold text-[#111C17] mb-1.5">
+                  Attachment{' '}
+                  <span className="text-xs font-normal text-[#6B7E74]">(Optional)</span>
+                </label>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  onChange={handleFileChange}
+                  className="hidden"
+                  id="ticket-attachment-input"
+                />
+
+                <label
+                  htmlFor="ticket-attachment-input"
+                  className="flex flex-col items-center justify-center px-6 py-7 border border-dashed border-[#B7C9BF] rounded-lg bg-[#F8FBF9] hover:border-[#059669] hover:bg-[#ECFDF5]/40 cursor-pointer transition-colors text-center"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-white border border-[#D7E3DC] flex items-center justify-center mb-2.5">
+                    <Upload className="w-5 h-5 text-[#059669]" />
+                  </div>
+                  <p className="text-sm font-semibold text-[#111C17]">
+                    Click to attach screenshots, logs, or documents
+                  </p>
+                  <p className="text-xs text-[#6B7E74] mt-1">
+                    PNG, JPG, PDF, TXT, LOG, CSV or ZIP files supported
+                  </p>
+                </label>
+
+                {attachments.length > 0 && (
+                  <ul className="mt-3 space-y-2">
+                    {attachments.map((file) => (
+                      <li
+                        key={file.id}
+                        className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#F4F7F5] border border-[#D7E3DC] rounded-lg"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Paperclip className="w-4 h-4 text-[#059669] shrink-0" />
+                          <span className="text-sm font-medium text-[#111C17] truncate">
+                            {file.name}
+                          </span>
+                          <span className="text-xs text-[#6B7E74] shrink-0">({file.size})</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeAttachment(file.id)}
+                          className="p-1 text-[#52645B] hover:text-[#DC2626] transition-colors"
+                          aria-label={`Remove ${file.name}`}
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              {/* Ticket Summary Review */}
+              <div className="bg-[#F8FBF9] border border-[#D7E3DC] rounded-lg p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#059669]" />
+                    <h3 className="text-sm font-semibold text-[#111C17]">Ticket Summary</h3>
+                  </div>
+                  <span className="text-xs font-semibold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded">
+                    {ticketType === 'SER' ? 'Service Request (SER)' : 'Incident (INC)'}
+                  </span>
+                </div>
+
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm pt-1 border-t border-[#E4ECE7]">
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-[#6B7E74]">Subject / Short Description</dt>
+                    <dd className="font-medium text-[#111C17] mt-0.5">{subject}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#6B7E74]">Category</dt>
+                    <dd className="font-medium text-[#111C17] mt-0.5">{category}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#6B7E74]">Subcategory</dt>
+                    <dd className="font-medium text-[#111C17] mt-0.5">{subcategory}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#6B7E74]">Priority</dt>
+                    <dd className="font-semibold text-[#047857] mt-0.5">
+                      {selectedPriorityMeta.label} ({selectedPriorityMeta.sla})
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#6B7E74]">Location / Office</dt>
+                    <dd className="font-medium text-[#111C17] mt-0.5">
+                      {locationOffice.trim() || 'Not specified'}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Footer Navigation Bar */}
+        <div className="px-6 py-4 bg-[#F8FBF9] border-t border-[#E4ECE7] flex items-center justify-between gap-3">
+          {currentPhase > 1 ? (
+            <button
+              type="button"
+              onClick={handlePrevPhase}
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#111C17] bg-white border border-[#D7E3DC] rounded-lg hover:bg-[#F4F7F5] transition-colors disabled:opacity-50"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Previous Phase
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate('/client/dashboard')}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#52645B] bg-white border border-[#D7E3DC] rounded-lg hover:text-[#111C17] hover:bg-[#F4F7F5] transition-colors"
+            >
+              Cancel
+            </button>
+          )}
+
+          {currentPhase < 3 ? (
+            <button
+              type="button"
+              onClick={handleNextPhase}
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors"
+            >
+              Continue to Phase {currentPhase + 1}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors disabled:opacity-60"
+            >
+              <Send className="w-4 h-4" />
+              {isSubmitting ? 'Submitting Ticket...' : 'Submit Ticket'}
+            </button>
+          )}
+        </div>
+      </form>
     </div>
   );
 };
