@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import {
   QueryTicket,
   ChatMessage,
@@ -6,8 +6,7 @@ import {
   PaymentTransaction,
   TicketStatus,
   TicketPriority,
-  TicketAttachment,
-  WorkLog
+  TicketAttachment
 } from '../types';
 import { useAuth } from './AuthContext';
 import { api } from '../services/api';
@@ -19,6 +18,7 @@ interface DataContextType {
   payments: PaymentTransaction[];
   isLoading: boolean;
   refreshData: () => Promise<void>;
+  fetchTicketById: (ticketId: string) => Promise<QueryTicket | null>;
 
   createTicket: (data: {
     title: string;
@@ -169,12 +169,13 @@ const mapRawMessage = (m: any): ChatMessage => ({
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { currentUser, isAuthenticated } = useAuth();
 
-  // ONLY show live records from PostgreSQL for the authenticated user (NO hardcoded dummy data)
   const [tickets, setTickets] = useState<QueryTicket[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
   const [payments, setPayments] = useState<PaymentTransaction[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const inFlightRefreshRef = useRef<Promise<void> | null>(null);
 
   const refreshData = useCallback(async () => {
     if (!isAuthenticated || !currentUser) {
@@ -186,74 +187,119 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    try {
-      // 1. Fetch queries from PostgreSQL (backend enforces client_id = req.user.id for CLIENT)
-      const qRes = await api.get('/queries');
-      let allowedTicketIds: Set<string> | null = null;
-      if (qRes.success && Array.isArray(qRes.data)) {
-        let liveTickets: QueryTicket[] = qRes.data.map(mapRawTicket);
-
-        // Defense-in-depth client isolation on frontend state as well
-        if (currentUser.role === 'CLIENT') {
-          liveTickets = liveTickets.filter((t) => t.clientId === currentUser.id);
-          allowedTicketIds = new Set(liveTickets.map((t) => t.id));
-        }
-        setTickets(liveTickets);
-      }
-
-      // 2. Fetch payments from PostgreSQL
-      const pRes = await api.get('/payments');
-      if (pRes.success && Array.isArray(pRes.data)) {
-        let livePayments: PaymentTransaction[] = pRes.data.map((p: any) => ({
-          id: p.id,
-          ticketId: p.ticket_id,
-          ticketNumber: p.ticket_number || 'TICKET',
-          clientId: p.client_id,
-          clientName: p.client_name || 'Client',
-          payeeId: p.payee_id || '',
-          payeeName: p.payee_name || 'Specialist',
-          payeeRole: p.payee_role || 'EXPERT',
-          amount: parseFloat(p.amount || '0'),
-          platformFee: parseFloat(p.platform_fee || '0'),
-          netPayout: parseFloat(p.net_payout || '0'),
-          status: p.status || 'ESCROW_HELD',
-          date: p.created_at,
-          invoiceNumber: p.invoice_number || `INV-${p.id}`
-        }));
-        if (currentUser.role === 'CLIENT') {
-          livePayments = livePayments.filter((p) => p.clientId === currentUser.id);
-        }
-        setPayments(livePayments);
-      }
-
-      // 3. Fetch audit logs from PostgreSQL
-      const aRes = await api.get('/audit-logs');
-      if (aRes.success && Array.isArray(aRes.data)) {
-        let liveLogs: ActivityLog[] = aRes.data.map((a: any) => ({
-          id: a.id,
-          queryId: a.query_id || '',
-          ticketNumber: a.ticket_number || '',
-          userId: a.user_id,
-          userName: a.user_name,
-          userRole: a.user_role,
-          action: a.action,
-          details: a.details,
-          timestamp: a.created_at,
-          type: a.activity_type || 'comment'
-        }));
-        if (currentUser.role === 'CLIENT' && allowedTicketIds) {
-          liveLogs = liveLogs.filter((l) => l.queryId && allowedTicketIds!.has(l.queryId));
-        }
-        setActivityLogs(liveLogs);
-      }
-    } catch (err) {
-      console.warn('Failed to load database records:', err);
-    } finally {
-      setIsLoading(false);
+    // Deduplicate concurrent refresh calls so rapid UI triggers don't pile up
+    if (inFlightRefreshRef.current) {
+      return inFlightRefreshRef.current;
     }
+
+    const job = (async () => {
+      try {
+        // Fetch queries, payments, and audit logs concurrently (~3x faster than sequential)
+        const [qRes, pRes, aRes] = await Promise.all([
+          api.get('/queries'),
+          api.get('/payments'),
+          api.get('/audit-logs')
+        ]);
+
+        let allowedTicketIds: Set<string> | null = null;
+        if (qRes.success && Array.isArray(qRes.data)) {
+          let liveTickets: QueryTicket[] = qRes.data.map(mapRawTicket);
+
+          if (currentUser.role === 'CLIENT') {
+            liveTickets = liveTickets.filter((t) => t.clientId === currentUser.id);
+            allowedTicketIds = new Set(liveTickets.map((t) => t.id));
+          }
+
+          // Preserve already-fetched attachment data URLs if list payload omitted heavy blobs
+          setTickets((prev) => {
+            const prevUrlMap = new Map<string, string>();
+            for (const oldT of prev) {
+              for (const att of oldT.attachments || []) {
+                if (att.url) prevUrlMap.set(att.id, att.url);
+              }
+            }
+            return liveTickets.map((t) => ({
+              ...t,
+              attachments: (t.attachments || []).map((att) => ({
+                ...att,
+                url: att.url || prevUrlMap.get(att.id)
+              }))
+            }));
+          });
+        }
+
+        if (pRes.success && Array.isArray(pRes.data)) {
+          let livePayments: PaymentTransaction[] = pRes.data.map((p: any) => ({
+            id: p.id,
+            ticketId: p.ticket_id,
+            ticketNumber: p.ticket_number || 'TICKET',
+            clientId: p.client_id,
+            clientName: p.client_name || 'Client',
+            payeeId: p.payee_id || '',
+            payeeName: p.payee_name || 'Specialist',
+            payeeRole: p.payee_role || 'EXPERT',
+            amount: parseFloat(p.amount || '0'),
+            platformFee: parseFloat(p.platform_fee || '0'),
+            netPayout: parseFloat(p.net_payout || '0'),
+            status: p.status || 'ESCROW_HELD',
+            date: p.created_at,
+            invoiceNumber: p.invoice_number || `INV-${p.id}`
+          }));
+          if (currentUser.role === 'CLIENT') {
+            livePayments = livePayments.filter((p) => p.clientId === currentUser.id);
+          }
+          setPayments(livePayments);
+        }
+
+        if (aRes.success && Array.isArray(aRes.data)) {
+          let liveLogs: ActivityLog[] = aRes.data.map((a: any) => ({
+            id: a.id,
+            queryId: a.query_id || '',
+            ticketNumber: a.ticket_number || '',
+            userId: a.user_id,
+            userName: a.user_name,
+            userRole: a.user_role,
+            action: a.action,
+            details: a.details,
+            timestamp: a.created_at,
+            type: a.activity_type || 'comment'
+          }));
+          if (currentUser.role === 'CLIENT' && allowedTicketIds) {
+            liveLogs = liveLogs.filter((l) => l.queryId && allowedTicketIds!.has(l.queryId));
+          }
+          setActivityLogs(liveLogs);
+        }
+      } catch (err) {
+        console.warn('Failed to load database records:', err);
+      } finally {
+        setIsLoading(false);
+        inFlightRefreshRef.current = null;
+      }
+    })();
+
+    inFlightRefreshRef.current = job;
+    return job;
   }, [isAuthenticated, currentUser]);
 
-  // Clear state immediately when account changes or user logs out, and live-sync every 6s
+  // Direct single-ticket fetch (includes full attachment previews/downloads)
+  const fetchTicketById = useCallback(async (ticketId: string): Promise<QueryTicket | null> => {
+    try {
+      const res = await api.get(`/queries/${ticketId}`);
+      if (res.success && res.data) {
+        const mapped = mapRawTicket(res.data);
+        setTickets((prev) => {
+          const exists = prev.some((t) => t.id === mapped.id);
+          return exists ? prev.map((t) => (t.id === mapped.id ? mapped : t)) : [mapped, ...prev];
+        });
+        return mapped;
+      }
+    } catch (err) {
+      console.warn('Failed to fetch single ticket:', err);
+    }
+    return null;
+  }, []);
+
+  // Fast visibility-aware live sync (3s active polling + instant resync on window focus)
   useEffect(() => {
     setTickets([]);
     setMessages([]);
@@ -262,10 +308,24 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshData();
 
     if (!isAuthenticated || !currentUser) return;
+
     const interval = setInterval(() => {
-      refreshData();
-    }, 6000);
-    return () => clearInterval(interval);
+      if (!document.hidden) {
+        refreshData();
+      }
+    }, 3000);
+
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        refreshData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, [isAuthenticated, currentUser?.id, refreshData]);
 
   const computePriority = (impact: QueryTicket['impact'], urgency: QueryTicket['urgency']): TicketPriority => {
@@ -314,7 +374,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         setTickets((prev) => [mapped, ...prev]);
-        setTimeout(() => refreshData(), 400);
+        refreshData();
 
         return { success: true, ticket: mapped };
       }
@@ -329,7 +389,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.patch(`/queries/${ticketId}`, updates);
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to update ticket.' };
@@ -342,7 +402,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.post(`/queries/${ticketId}/cancel`, { reason });
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to cancel ticket.' };
@@ -355,7 +415,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.post(`/queries/${ticketId}/reopen`, { reason });
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to reopen ticket.' };
@@ -368,7 +428,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.post(`/queries/${ticketId}/close`, {});
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to close ticket.' };
@@ -381,7 +441,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.post(`/queries/${ticketId}/attachments`, attachment);
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to upload attachment.' };
@@ -394,7 +454,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.post(`/queries/${ticketId}/report`, { reason, details });
       if (res.success) {
-        await refreshData();
+        refreshData();
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to submit report.' };
@@ -493,6 +553,24 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     attachmentUrl,
     isInternalNote = false
   ) => {
+    // Optimistic message for instant UI feedback
+    const tempId = `temp-${Date.now()}`;
+    const optimisticMsg: ChatMessage = {
+      id: tempId,
+      queryId: ticketId,
+      senderId: currentUser?.id || '',
+      senderName: currentUser?.name || 'User',
+      senderRole: currentUser?.role || 'CLIENT',
+      message: text || (attachmentName ? `Attached file: ${attachmentName}` : ''),
+      timestamp: new Date().toISOString(),
+      isInternalNote: currentUser?.role !== 'CLIENT' && Boolean(isInternalNote),
+      isSystem: false,
+      isRead: false,
+      attachmentName,
+      attachmentUrl
+    };
+    setMessages((prev) => [...prev, optimisticMsg]);
+
     try {
       const res = await api.post(`/messages/${ticketId}`, {
         message: text,
@@ -502,12 +580,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (res.success && res.data) {
         const savedMsg = mapRawMessage(res.data);
-        setMessages((prev) => [...prev, savedMsg]);
-        setTimeout(() => refreshData(), 400);
+        setMessages((prev) => prev.map((m) => (m.id === tempId ? savedMsg : m)));
         return { success: true };
       }
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
       return { success: false, error: res.error || 'Failed to send message.' };
     } catch (err: any) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
       return { success: false, error: err.message || 'Error sending message.' };
     }
   };
@@ -519,7 +598,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         preventiveMeasures
       });
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to resolve ticket.' };
@@ -535,7 +614,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clientFeedback: feedback
       });
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to confirm resolution.' };
@@ -570,6 +649,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         payments,
         isLoading,
         refreshData,
+        fetchTicketById,
         createTicket,
         editTicket,
         cancelTicket,

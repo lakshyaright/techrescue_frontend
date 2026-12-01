@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   PlusCircle,
   History,
-  Activity,
   Users,
   Wrench,
   MessageSquare,
@@ -39,10 +38,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     switch (role) {
       case 'CLIENT':
         return [
-          { to: '/client/dashboard', label: 'Command Overview', icon: LayoutDashboard },
+          { to: '/client/dashboard', label: 'Overview', icon: LayoutDashboard },
           { to: '/client/raise-query', label: 'Raise Query', icon: PlusCircle, highlight: true },
-          { to: '/client/history', label: 'Query History', icon: History, count: tickets.length },
-          { to: '/client/activity', label: 'Activity Feed', icon: Activity },
+          { to: '/client/history', label: 'All Tickets', icon: History, count: tickets.length },
           { to: '/client/experts', label: 'Remote Experts', icon: Users },
           { to: '/client/engineers', label: 'Field Engineers', icon: Wrench },
           { to: '/client/messages', label: 'Messages', icon: MessageSquare, count: messages.length },

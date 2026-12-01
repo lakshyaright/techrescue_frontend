@@ -29,7 +29,6 @@ import { ClientDashboard } from './pages/client/ClientDashboard';
 import { RaiseQuery } from './pages/client/RaiseQuery';
 import { QueryDetails } from './pages/client/QueryDetails';
 import { QueryHistory } from './pages/client/QueryHistory';
-import { RecentActivity } from './pages/client/RecentActivity';
 import { AlignExperts } from './pages/client/AlignExperts';
 import { FieldEngineers } from './pages/client/FieldEngineers';
 import { ClientMessages } from './pages/client/ClientMessages';
@@ -86,7 +85,7 @@ export default function App() {
                 <Route path="/client/raise-query" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><RaiseQuery /></ProtectedRoute>} />
                 <Route path="/client/query/:id" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><QueryDetails /></ProtectedRoute>} />
                 <Route path="/client/history" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><QueryHistory /></ProtectedRoute>} />
-                <Route path="/client/activity" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><RecentActivity /></ProtectedRoute>} />
+                <Route path="/client/activity" element={<Navigate to="/client/dashboard" replace />} />
                 <Route path="/client/experts" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><AlignExperts /></ProtectedRoute>} />
                 <Route path="/client/engineers" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><FieldEngineers /></ProtectedRoute>} />
                 <Route path="/client/messages" element={<ProtectedRoute allowedRoles={['CLIENT', 'ADMIN']}><ClientMessages /></ProtectedRoute>} />

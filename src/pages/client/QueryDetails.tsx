@@ -85,7 +85,7 @@ export const QueryDetails: React.FC = () => {
     tickets,
     messages,
     activityLogs,
-    refreshData,
+    fetchTicketById,
     fetchMessagesForTicket,
     markMessagesRead,
     sendChatMessage,
@@ -157,16 +157,25 @@ export const QueryDetails: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    refreshData();
     if (!id) return;
-    fetchMessagesForTicket(id).then(() => markMessagesRead(id));
+    const syncTicketNow = () => {
+      if (document.hidden) return;
+      Promise.all([
+        fetchTicketById(id),
+        fetchMessagesForTicket(id).then(() => markMessagesRead(id))
+      ]);
+    };
+
+    syncTicketNow();
 
     const msgInterval = setInterval(() => {
-      fetchMessagesForTicket(id).then(() => markMessagesRead(id));
-    }, 5000);
+      if (!document.hidden) {
+        fetchMessagesForTicket(id).then(() => markMessagesRead(id));
+      }
+    }, 2500);
 
     return () => clearInterval(msgInterval);
-  }, [id, refreshData, fetchMessagesForTicket, markMessagesRead]);
+  }, [id, fetchTicketById, fetchMessagesForTicket, markMessagesRead]);
 
   const ticket = tickets.find((t) => t.id === id);
 
@@ -730,244 +739,6 @@ export const QueryDetails: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. RESOLUTION & FEEDBACK SECTION (Displayed prominently when resolved/confirmed/closed, or for staff to resolve) */}
-      {(ticket.status === 'RESOLVED' ||
-        ticket.status === 'CLIENT_CONFIRMED' ||
-        ticket.status === 'CLOSED' ||
-        (isStaff && !isClosedOrCancelled)) && (
-        <div className="bg-white border border-[#D7E3DC] rounded-xl overflow-hidden">
-          <div className="px-6 py-4 bg-[#ECFDF5] border-b border-[#C6EBD9] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#059669]" />
-              <h2 className="text-sm font-bold text-[#111C17]">Resolution Details & Feedback</h2>
-            </div>
-            <StatusBadge status={ticket.status} size="sm" />
-          </div>
-
-          <div className="p-6 space-y-5">
-            {ticket.resolutionSummary ? (
-              <>
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7E74]">
-                      Resolution Summary
-                    </p>
-                    <p className="mt-1 text-sm text-[#111C17] bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg p-3.5 leading-relaxed">
-                      {ticket.resolutionSummary}
-                    </p>
-                  </div>
-
-                  {ticket.preventiveMeasures && (
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7E74]">
-                        Resolution Description / Preventive Notes
-                      </p>
-                      <p className="mt-1 text-sm text-[#52645B] bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg p-3.5 leading-relaxed">
-                        {ticket.preventiveMeasures}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
-                      <p className="text-[11px] font-medium text-[#6B7E74]">Resolved By</p>
-                      <p className="text-sm font-semibold text-[#111C17] mt-0.5">
-                        {ticket.resolvedByName || assignedSpecialist}
-                      </p>
-                    </div>
-                    <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
-                      <p className="text-[11px] font-medium text-[#6B7E74]">Resolved On</p>
-                      <p className="text-sm font-semibold text-[#111C17] mt-0.5">
-                        {formatDateTime(ticket.resolvedAt || ticket.updatedAt)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Client Confirmation & Rating */}
-                {ticket.status === 'RESOLVED' && (
-                  <div className="pt-5 border-t border-[#E4ECE7] space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div>
-                        <h3 className="text-sm font-bold text-[#111C17]">Is your issue resolved?</h3>
-                        <p className="text-xs text-[#52645B] mt-0.5">
-                          Confirm resolution and rate your experience, or reopen the ticket if the problem persists.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3 bg-[#F8FBF9] border border-[#D7E3DC] rounded-lg p-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
-                          Rate your experience
-                        </label>
-                        <div className="flex items-center gap-1">
-                          {[1, 2, 3, 4, 5].map((star) => (
-                            <button
-                              key={star}
-                              type="button"
-                              onClick={() => setRating(star)}
-                              className="p-1 cursor-pointer"
-                              aria-label={`Rate ${star} stars`}
-                            >
-                              <Star
-                                className={`w-5 h-5 ${
-                                  star <= rating
-                                    ? 'text-[#059669] fill-[#059669]'
-                                    : 'text-[#C7D6CE]'
-                                }`}
-                              />
-                            </button>
-                          ))}
-                          <span className="ml-2 text-xs font-semibold text-[#52645B]">
-                            {rating} / 5
-                          </span>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="resolution-feedback"
-                          className="block text-xs font-semibold text-[#111C17] mb-1"
-                        >
-                          Feedback (Optional)
-                        </label>
-                        <input
-                          id="resolution-feedback"
-                          type="text"
-                          value={feedback}
-                          onChange={(e) => setFeedback(e.target.value)}
-                          placeholder="Share brief feedback on the support experience..."
-                          className="w-full px-3.5 py-2 text-xs bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] focus:outline-none focus:border-[#059669]"
-                        />
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                        <button
-                          type="button"
-                          onClick={handleApproveResolution}
-                          disabled={isSubmittingConfirm}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>{isSubmittingConfirm ? 'Confirming...' : 'Confirm Resolution'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActionReason('');
-                            setActiveModal('reopen');
-                          }}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#111C17] bg-white border border-[#D7E3DC] hover:bg-[#F4F7F5] rounded-lg transition-colors cursor-pointer"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5 text-[#059669]" />
-                          <span>Reopen Ticket</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleCloseTicket}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#52645B] bg-white border border-[#D7E3DC] hover:text-[#111C17] rounded-lg transition-colors cursor-pointer"
-                        >
-                          <span>Close Ticket</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Already Confirmed / Closed Summary */}
-                {(ticket.status === 'CLIENT_CONFIRMED' || ticket.status === 'CLOSED') && (
-                  <div className="pt-4 border-t border-[#E4ECE7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-semibold text-[#111C17]">Your Rating:</span>
-                        <div className="flex items-center gap-0.5">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <Star
-                              key={s}
-                              className={`w-4 h-4 ${
-                                s <= (ticket.clientRating || 5)
-                                  ? 'text-[#059669] fill-[#059669]'
-                                  : 'text-[#C7D6CE]'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                      {ticket.clientFeedback && (
-                        <p className="text-xs text-[#52645B] italic">"{ticket.clientFeedback}"</p>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {ticket.status === 'CLIENT_CONFIRMED' && (
-                        <button
-                          type="button"
-                          onClick={handleCloseTicket}
-                          className="px-3.5 py-2 text-xs font-semibold text-[#111C17] bg-white border border-[#D7E3DC] hover:bg-[#F4F7F5] rounded-lg cursor-pointer"
-                        >
-                          Close Ticket
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActionReason('');
-                          setActiveModal('reopen');
-                        }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] rounded-lg cursor-pointer"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Reopen Ticket</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              isStaff && (
-                <form onSubmit={handleSubmitResolution} className="space-y-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#111C17] mb-1">
-                      Resolution Summary <span className="text-[#059669]">*</span>
-                    </label>
-                    <textarea
-                      rows={3}
-                      required
-                      value={resolutionSummary}
-                      onChange={(e) => setResolutionSummary(e.target.value)}
-                      placeholder="Summarize the fix implemented..."
-                      className="w-full px-3.5 py-2.5 text-xs bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] focus:outline-none focus:border-[#059669]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#111C17] mb-1">
-                      Resolution Description / Preventive Notes
-                    </label>
-                    <input
-                      type="text"
-                      value={preventiveMeasures}
-                      onChange={(e) => setPreventiveMeasures(e.target.value)}
-                      placeholder="Optional root cause or preventive recommendations..."
-                      className="w-full px-3.5 py-2 text-xs bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] focus:outline-none focus:border-[#059669]"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isSubmittingResolution || !resolutionSummary.trim()}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg disabled:opacity-50 cursor-pointer"
-                  >
-                    {isSubmittingResolution ? 'Submitting...' : 'Mark Ticket Resolved'}
-                  </button>
-                </form>
-              )
-            )}
-          </div>
-        </div>
-      )}
-
       {/* MAIN 2-COLUMN WORKSPACE: CONVERSATION (LEFT 7 COLS) + ACTIVITY TIMELINE (RIGHT 5 COLS) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* 2. TICKET COMMUNICATION – CONVERSATION */}
@@ -999,7 +770,6 @@ export const QueryDetails: React.FC = () => {
               </div>
             ) : (
               ticketMessages.map((msg) => {
-                // System-generated activity message inside conversation
                 if (msg.isSystem) {
                   return (
                     <div key={msg.id} className="flex justify-center">
@@ -1091,7 +861,6 @@ export const QueryDetails: React.FC = () => {
                       )}
                     </div>
 
-                    {/* Read / Unread Indicator for own non-internal messages */}
                     {isMe && !msg.isInternalNote && (
                       <div className="mt-1 flex items-center gap-1 text-[10px] text-[#6B7E74]">
                         {msg.isRead ? (
@@ -1119,7 +888,6 @@ export const QueryDetails: React.FC = () => {
             onSubmit={handleSendMessage}
             className="p-4 bg-[#F8FBF9] border-t border-[#E4ECE7] space-y-2.5"
           >
-            {/* Internal Note Toggle — ONLY shown to Engineers / Experts / Admin */}
             {isStaff && (
               <div className="flex items-center justify-between text-xs">
                 <label className="inline-flex items-center gap-2 cursor-pointer text-[#111C17] font-medium">
@@ -1135,7 +903,6 @@ export const QueryDetails: React.FC = () => {
               </div>
             )}
 
-            {/* Selected Chat Attachment Chip */}
             {chatAttachment && (
               <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-white border border-[#D7E3DC] rounded-lg text-xs">
                 <span className="inline-flex items-center gap-1.5 text-[#111C17] truncate">
@@ -1240,6 +1007,268 @@ export const QueryDetails: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {/* 4. RESOLUTION DETAILS & FEEDBACK (Always visible after Inspect Ticket window) */}
+      <section className="bg-white border border-[#D7E3DC] rounded-xl overflow-hidden">
+        <div className="px-6 py-4 bg-[#ECFDF5] border-b border-[#C6EBD9] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+            <h2 className="text-sm font-bold text-[#111C17]">Resolution Details</h2>
+          </div>
+          <StatusBadge status={ticket.status} size="sm" />
+        </div>
+
+        <div className="p-6 space-y-5">
+          {ticket.resolutionSummary ? (
+            <>
+              <div className="space-y-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7E74]">
+                    Resolution Summary
+                  </p>
+                  <p className="mt-1 text-sm text-[#111C17] bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg p-3.5 leading-relaxed">
+                    {ticket.resolutionSummary}
+                  </p>
+                </div>
+
+                {ticket.preventiveMeasures && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7E74]">
+                      Resolution Description / Preventive Notes
+                    </p>
+                    <p className="mt-1 text-sm text-[#52645B] bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg p-3.5 leading-relaxed">
+                      {ticket.preventiveMeasures}
+                    </p>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                  <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
+                    <p className="text-[11px] font-medium text-[#6B7E74]">Resolved By</p>
+                    <p className="text-sm font-semibold text-[#111C17] mt-0.5">
+                      {ticket.resolvedByName || assignedSpecialist}
+                    </p>
+                  </div>
+                  <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
+                    <p className="text-[11px] font-medium text-[#6B7E74]">Resolved On</p>
+                    <p className="text-sm font-semibold text-[#111C17] mt-0.5">
+                      {formatDateTime(ticket.resolvedAt || ticket.updatedAt)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {ticket.status === 'RESOLVED' && (
+                <div className="pt-5 border-t border-[#E4ECE7] space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#111C17]">Is your issue resolved?</h3>
+                    <p className="text-xs text-[#52645B] mt-0.5">
+                      Confirm resolution and rate your experience, or reopen the ticket if the problem persists.
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 bg-[#F8FBF9] border border-[#D7E3DC] rounded-lg p-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#111C17] mb-1.5">
+                        Rate your experience
+                      </label>
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setRating(star)}
+                            className="p-1 cursor-pointer"
+                            aria-label={`Rate ${star} stars`}
+                          >
+                            <Star
+                              className={`w-5 h-5 ${
+                                star <= rating
+                                  ? 'text-[#059669] fill-[#059669]'
+                                  : 'text-[#C7D6CE]'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                        <span className="ml-2 text-xs font-semibold text-[#52645B]">
+                          {rating} / 5
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="resolution-feedback"
+                        className="block text-xs font-semibold text-[#111C17] mb-1"
+                      >
+                        Feedback (Optional)
+                      </label>
+                      <input
+                        id="resolution-feedback"
+                        type="text"
+                        value={feedback}
+                        onChange={(e) => setFeedback(e.target.value)}
+                        placeholder="Share brief feedback on the support experience..."
+                        className="w-full px-3.5 py-2 text-xs bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] focus:outline-none focus:border-[#059669]"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleApproveResolution}
+                        disabled={isSubmittingConfirm}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{isSubmittingConfirm ? 'Confirming...' : 'Confirm Resolution'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActionReason('');
+                          setActiveModal('reopen');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#111C17] bg-white border border-[#D7E3DC] hover:bg-[#F4F7F5] rounded-lg transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5 text-[#059669]" />
+                        <span>Reopen Ticket</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleCloseTicket}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#52645B] bg-white border border-[#D7E3DC] hover:text-[#111C17] rounded-lg transition-colors cursor-pointer"
+                      >
+                        <span>Close Ticket</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {(ticket.status === 'CLIENT_CONFIRMED' || ticket.status === 'CLOSED') && (
+                <div className="pt-4 border-t border-[#E4ECE7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-[#111C17]">Your Rating:</span>
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            className={`w-4 h-4 ${
+                              s <= (ticket.clientRating || 5)
+                                ? 'text-[#059669] fill-[#059669]'
+                                : 'text-[#C7D6CE]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    {ticket.clientFeedback && (
+                      <p className="text-xs text-[#52645B] italic">"{ticket.clientFeedback}"</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {ticket.status === 'CLIENT_CONFIRMED' && (
+                      <button
+                        type="button"
+                        onClick={handleCloseTicket}
+                        className="px-3.5 py-2 text-xs font-semibold text-[#111C17] bg-white border border-[#D7E3DC] hover:bg-[#F4F7F5] rounded-lg cursor-pointer"
+                      >
+                        Close Ticket
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionReason('');
+                        setActiveModal('reopen');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#047857] bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] rounded-lg cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reopen Ticket</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
+                  <p className="text-[11px] font-medium text-[#6B7E74]">Resolution Status</p>
+                  <p className="text-sm font-semibold text-[#111C17] mt-0.5">
+                    {ticket.status === 'CANCELLED' ? 'Ticket Cancelled' : 'Pending Engineer Resolution'}
+                  </p>
+                </div>
+                <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
+                  <p className="text-[11px] font-medium text-[#6B7E74]">Assigned Engineer</p>
+                  <p className="text-sm font-semibold text-[#111C17] mt-0.5">{assignedSpecialist}</p>
+                </div>
+                <div className="p-3.5 bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg">
+                  <p className="text-[11px] font-medium text-[#6B7E74]">SLA Target</p>
+                  <p className="text-sm font-semibold text-[#047857] mt-0.5">
+                    {formatDateTime(ticket.slaDeadline)}
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#52645B] leading-relaxed bg-[#F8FBF9] border border-[#E4ECE7] rounded-lg p-4">
+                {ticket.status === 'CANCELLED'
+                  ? 'This ticket was cancelled before resolution. You can reopen it anytime from the Actions menu if support is still required.'
+                  : 'Once your assigned engineer resolves this ticket, the full Resolution Summary, Resolved By details, Resolved On timestamp, and your Confirm / Reopen / Rating controls will appear right here.'}
+              </p>
+
+              {isStaff && !isClosedOrCancelled && (
+                <form
+                  onSubmit={handleSubmitResolution}
+                  className="pt-4 border-t border-[#E4ECE7] space-y-3"
+                >
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#047857]">
+                    Engineer Resolution Submission
+                  </h3>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111C17] mb-1">
+                      Resolution Summary <span className="text-[#059669]">*</span>
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={resolutionSummary}
+                      onChange={(e) => setResolutionSummary(e.target.value)}
+                      placeholder="Summarize the fix implemented..."
+                      className="w-full px-3.5 py-2.5 text-xs bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] focus:outline-none focus:border-[#059669]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#111C17] mb-1">
+                      Resolution Description / Preventive Notes
+                    </label>
+                    <input
+                      type="text"
+                      value={preventiveMeasures}
+                      onChange={(e) => setPreventiveMeasures(e.target.value)}
+                      placeholder="Optional root cause or preventive recommendations..."
+                      className="w-full px-3.5 py-2 text-xs bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] focus:outline-none focus:border-[#059669]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingResolution || !resolutionSummary.trim()}
+                    className="px-4 py-2 text-xs font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSubmittingResolution ? 'Submitting...' : 'Mark Ticket Resolved'}
+                  </button>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* MODALS FOR TICKET ACTIONS */}
       {activeModal && (

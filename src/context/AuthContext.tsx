@@ -190,6 +190,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setActiveUser(updated);
     localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(updated));
     setUsers(prev => prev.map(u => u.id === activeUser.id ? updated : u));
+
+    // Persist asynchronously to PostgreSQL / Supabase
+    api.patch('/auth/profile', data).then(res => {
+      if (res.success && res.data?.user) {
+        const merged = { ...updated, ...res.data.user };
+        setActiveUser(merged);
+        localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(merged));
+        setUsers(prev => prev.map(u => u.id === activeUser.id ? merged : u));
+      }
+    }).catch(() => {
+      // Keep local update if offline
+    });
   };
 
   const logout = () => {

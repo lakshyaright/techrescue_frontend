@@ -43,6 +43,13 @@ export interface User {
   isAvailable?: boolean;
   completedJobsCount?: number;
   totalEarnings?: number;
+  industry?: string;
+  companySize?: string;
+  website?: string;
+  gstin?: string;
+  timezone?: string;
+  primaryEnvironment?: string;
+  escalationContact?: string;
 }
 
 export interface ActivityLog {
