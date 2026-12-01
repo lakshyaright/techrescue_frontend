@@ -47,7 +47,7 @@ export const ClientDashboard: React.FC = () => {
   const totalQueries = tickets.length;
   const openQueries = tickets.filter((t) => t.status === 'OPEN').length;
   const inProgressQueries = tickets.filter((t) =>
-    ['IN_PROGRESS', 'ASSIGNED', 'TRAVELING', 'ON_SITE', 'WAITING_FOR_CLIENT'].includes(t.status)
+    ['IN_PROGRESS', 'ON_HOLD', 'UNDER_OBSERVATION', 'ASSIGNED', 'TRAVELING', 'ON_SITE', 'WAITING_FOR_CLIENT'].includes(t.status)
   ).length;
   const resolvedQueries = tickets.filter((t) =>
     ['RESOLVED', 'CLIENT_CONFIRMED', 'CLOSED'].includes(t.status)
@@ -74,7 +74,7 @@ export const ClientDashboard: React.FC = () => {
         : statusFilter === 'OPEN'
         ? t.status === 'OPEN'
         : statusFilter === 'IN_PROGRESS'
-        ? ['IN_PROGRESS', 'ASSIGNED', 'TRAVELING', 'ON_SITE', 'WAITING_FOR_CLIENT'].includes(t.status)
+        ? ['IN_PROGRESS', 'ON_HOLD', 'UNDER_OBSERVATION', 'ASSIGNED', 'TRAVELING', 'ON_SITE', 'WAITING_FOR_CLIENT'].includes(t.status)
         : ['RESOLVED', 'CLIENT_CONFIRMED', 'CLOSED'].includes(t.status);
 
     const matchesPriority = priorityFilter === 'ALL' || t.priority === priorityFilter;

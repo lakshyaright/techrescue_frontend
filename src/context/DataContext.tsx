@@ -520,7 +520,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const res = await api.patch(`/queries/${ticketId}/status`, { status: newStatus, notes });
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to update status.' };
@@ -537,7 +537,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isDiagnostic
       });
       if (res.success) {
-        await refreshData();
+        await Promise.all([fetchTicketById(ticketId), refreshData()]);
         return { success: true };
       }
       return { success: false, error: res.error || 'Failed to add work log.' };

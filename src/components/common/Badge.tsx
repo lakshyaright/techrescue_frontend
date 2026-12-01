@@ -20,9 +20,19 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
       markerClass: 'bg-[#10B981]'
     },
     IN_PROGRESS: {
-      label: 'In Progress',
+      label: 'WIP',
       textClass: 'text-[#059669]',
       markerClass: 'bg-[#059669]'
+    },
+    ON_HOLD: {
+      label: 'On Hold',
+      textClass: 'text-[#B45309]',
+      markerClass: 'bg-[#D97706]'
+    },
+    UNDER_OBSERVATION: {
+      label: 'Under Observation',
+      textClass: 'text-[#047857]',
+      markerClass: 'bg-[#10B981]'
     },
     TRAVELING: {
       label: 'En Route',
@@ -35,9 +45,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
       markerClass: 'bg-[#047857]'
     },
     WAITING_FOR_CLIENT: {
-      label: 'Awaiting Client',
-      textClass: 'text-[#52645B]',
-      markerClass: 'bg-[#7A8F84]'
+      label: 'Pending Client',
+      textClass: 'text-[#B45309]',
+      markerClass: 'bg-[#F59E0B]'
     },
     RESOLVED: {
       label: 'Resolved',
@@ -56,8 +66,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
     },
     CANCELLED: {
       label: 'Cancelled',
-      textClass: 'text-[#64756D]',
-      markerClass: 'bg-[#B0BDB6]'
+      textClass: 'text-[#DC2626]',
+      markerClass: 'bg-[#DC2626]'
     }
   };
 

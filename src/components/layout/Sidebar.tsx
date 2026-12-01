@@ -32,7 +32,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { tickets, messages } = useData();
 
   const openTicketsCount = tickets.filter(t => t.status === 'OPEN').length;
-  const activeTicketsCount = tickets.filter(t => ['IN_PROGRESS', 'ON_SITE', 'TRAVELING', 'ASSIGNED'].includes(t.status)).length;
+  const activeTicketsCount = tickets.filter(t => ['IN_PROGRESS', 'ON_HOLD', 'UNDER_OBSERVATION', 'WAITING_FOR_CLIENT', 'ON_SITE', 'TRAVELING', 'ASSIGNED'].includes(t.status)).length;
 
   const getNavLinks = () => {
     switch (role) {
@@ -49,7 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         ];
       case 'EXPERT':
         return [
-          { to: '/expert/dashboard', label: 'Expert Workbench', icon: LayoutDashboard },
+          { to: '/expert/dashboard', label: 'Expert Dashboard', icon: LayoutDashboard },
           { to: '/expert/jobs', label: 'Incident Queue', icon: Briefcase, count: openTicketsCount },
           { to: '/expert/messages', label: 'Client Comms', icon: MessageSquare, count: messages.length },
           { to: '/expert/earnings', label: 'Earnings & Payouts', icon: TrendingUp },

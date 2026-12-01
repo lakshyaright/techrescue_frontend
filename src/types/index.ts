@@ -4,6 +4,8 @@ export type TicketStatus =
   | 'OPEN' 
   | 'ASSIGNED' 
   | 'IN_PROGRESS' 
+  | 'ON_HOLD'
+  | 'UNDER_OBSERVATION'
   | 'TRAVELING' 
   | 'ON_SITE' 
   | 'WAITING_FOR_CLIENT' 

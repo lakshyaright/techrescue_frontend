@@ -38,6 +38,7 @@ import { ClientProfile } from './pages/client/ClientProfile';
 // Expert Pages
 import { ExpertDashboard } from './pages/expert/ExpertDashboard';
 import { ExpertJobs } from './pages/expert/ExpertJobs';
+import { ExpertTicketWorkspace } from './pages/expert/ExpertTicketWorkspace';
 import { ExpertEarnings } from './pages/expert/ExpertEarnings';
 import { ExpertProfile } from './pages/expert/ExpertProfile';
 
@@ -95,6 +96,7 @@ export default function App() {
                 {/* Remote Expert Workspace */}
                 <Route path="/expert/dashboard" element={<ProtectedRoute allowedRoles={['EXPERT', 'ADMIN']}><ExpertDashboard /></ProtectedRoute>} />
                 <Route path="/expert/jobs" element={<ProtectedRoute allowedRoles={['EXPERT', 'ADMIN']}><ExpertJobs /></ProtectedRoute>} />
+                <Route path="/expert/query/:id" element={<ProtectedRoute allowedRoles={['EXPERT', 'ENGINEER', 'ADMIN']}><ExpertTicketWorkspace /></ProtectedRoute>} />
                 <Route path="/expert/messages" element={<ProtectedRoute allowedRoles={['EXPERT', 'ADMIN']}><ClientMessages /></ProtectedRoute>} />
                 <Route path="/expert/earnings" element={<ProtectedRoute allowedRoles={['EXPERT', 'ADMIN']}><ExpertEarnings /></ProtectedRoute>} />
                 <Route path="/expert/profile" element={<ProtectedRoute allowedRoles={['EXPERT', 'ADMIN']}><ExpertProfile /></ProtectedRoute>} />

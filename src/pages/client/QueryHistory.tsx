@@ -218,10 +218,12 @@ export const QueryHistory: React.FC = () => {
               <option value="ALL">All Statuses</option>
               <option value="OPEN">Open</option>
               <option value="ASSIGNED">Assigned</option>
-              <option value="IN_PROGRESS">In Progress</option>
+              <option value="IN_PROGRESS">WIP (In Progress)</option>
+              <option value="ON_HOLD">On Hold</option>
+              <option value="UNDER_OBSERVATION">Under Observation</option>
               <option value="TRAVELING">En Route</option>
               <option value="ON_SITE">On-Site</option>
-              <option value="WAITING_FOR_CLIENT">Awaiting Client</option>
+              <option value="WAITING_FOR_CLIENT">Pending Client Confirmation</option>
               <option value="RESOLVED">Resolved</option>
               <option value="CLIENT_CONFIRMED">Confirmed</option>
               <option value="CLOSED">Closed</option>

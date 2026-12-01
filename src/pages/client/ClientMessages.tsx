@@ -293,7 +293,13 @@ export const ClientMessages: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => navigate(`/client/query/${currentTicket.id}`)}
+                  onClick={() =>
+                    navigate(
+                      role === 'EXPERT' || role === 'ENGINEER'
+                        ? `/expert/query/${currentTicket.id}`
+                        : `/client/query/${currentTicket.id}`
+                    )
+                  }
                   className="text-xs font-semibold text-[#059669] hover:text-[#047857] inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <span>Inspect Ticket</span>
