@@ -1,15 +1,15 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { 
-  QueryTicket, 
-  ChatMessage, 
-  ActivityLog, 
-  PaymentTransaction, 
-  TicketStatus, 
-  TicketPriority, 
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  QueryTicket,
+  ChatMessage,
+  ActivityLog,
+  PaymentTransaction,
+  TicketStatus,
+  TicketPriority,
+  TicketAttachment,
   WorkLog
 } from '../types';
 import { useAuth } from './AuthContext';
-import { useNotifications } from './NotificationContext';
 import { api } from '../services/api';
 
 interface DataContextType {
@@ -19,7 +19,7 @@ interface DataContextType {
   payments: PaymentTransaction[];
   isLoading: boolean;
   refreshData: () => Promise<void>;
-  
+
   createTicket: (data: {
     title: string;
     category: QueryTicket['category'];
@@ -28,17 +28,53 @@ interface DataContextType {
     urgency: QueryTicket['urgency'];
     shortDescription: string;
     detailedDescription: string;
+    location?: string;
     environment: QueryTicket['environment'];
     assignmentGroup: QueryTicket['assignmentGroup'];
     ticketType?: 'INC' | 'SER';
-    attachments?: QueryTicket['attachments'];
+    attachments?: TicketAttachment[];
   }) => Promise<{ success: boolean; ticket?: QueryTicket; error?: string }>;
+
+  editTicket: (
+    ticketId: string,
+    updates: {
+      title?: string;
+      shortDescription?: string;
+      detailedDescription?: string;
+      location?: string;
+      category?: QueryTicket['category'];
+      subcategory?: string;
+      priority?: TicketPriority;
+    }
+  ) => Promise<{ success: boolean; error?: string }>;
+
+  cancelTicket: (ticketId: string, reason?: string) => Promise<{ success: boolean; error?: string }>;
+  reopenTicket: (ticketId: string, reason?: string) => Promise<{ success: boolean; error?: string }>;
+  closeTicket: (ticketId: string) => Promise<{ success: boolean; error?: string }>;
+  uploadTicketAttachment: (
+    ticketId: string,
+    attachment: { name: string; size: string; type: string; url?: string }
+  ) => Promise<{ success: boolean; error?: string }>;
+  reportTicketIssue: (
+    ticketId: string,
+    reason: string,
+    details: string
+  ) => Promise<{ success: boolean; error?: string }>;
+
+  fetchMessagesForTicket: (ticketId: string) => Promise<ChatMessage[]>;
+  markMessagesRead: (ticketId: string) => Promise<void>;
 
   acceptJobAsExpert: (ticketId: string, expertId: string) => Promise<{ success: boolean; error?: string }>;
   assignEngineerToTicket: (ticketId: string, engineerId: string) => Promise<{ success: boolean; error?: string }>;
   updateTicketStatus: (ticketId: string, newStatus: TicketStatus, notes?: string) => Promise<{ success: boolean; error?: string }>;
   addWorkLog: (ticketId: string, hours: number, notes: string, isDiagnostic?: boolean) => Promise<{ success: boolean; error?: string }>;
-  sendChatMessage: (ticketId: string, text: string, attachmentName?: string) => Promise<{ success: boolean; error?: string }>;
+  sendChatMessage: (
+    ticketId: string,
+    text: string,
+    attachmentName?: string,
+    attachmentUrl?: string,
+    isInternalNote?: boolean
+  ) => Promise<{ success: boolean; error?: string }>;
   resolveTicket: (ticketId: string, resolutionSummary: string, preventiveMeasures: string) => Promise<{ success: boolean; error?: string }>;
   confirmAndReleasePayment: (ticketId: string, rating: number, feedback: string) => Promise<{ success: boolean; error?: string }>;
   adminOverrideTicket: (ticketId: string, updates: Partial<QueryTicket>) => Promise<{ success: boolean; error?: string }>;
@@ -49,77 +85,126 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
-export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser, users, updateCurrentUser, isAuthenticated } = useAuth();
-  const { addNotification } = useNotifications();
+const mapRawTicket = (q: any): QueryTicket => ({
+  id: q.id,
+  ticketNumber: q.ticket_number,
+  ticketType: q.ticket_number?.startsWith('SER') ? 'SER' : 'INC',
+  title: q.title,
+  category: q.category,
+  subcategory: q.subcategory || '',
+  impact: q.impact,
+  urgency: q.urgency,
+  priority: q.priority,
+  status: q.status,
+  clientId: q.client_id,
+  clientName: q.client_name || 'Client',
+  clientCompany: q.company || 'Enterprise Client',
+  clientEmail: q.client_email || '',
+  clientPhone: q.client_phone || '',
+  shortDescription: q.short_description,
+  detailedDescription: q.detailed_description,
+  location: q.location || '',
+  environment: q.environment,
+  assignmentGroup: q.assignment_group,
+  estimatedCost: parseFloat(q.estimated_cost || '3500'),
+  actualCost: q.actual_cost ? parseFloat(q.actual_cost) : undefined,
+  isEscrowFunded: Boolean(q.is_escrow_funded),
+  isPaymentReleased: Boolean(q.is_payment_released),
+  createdAt: q.created_at,
+  updatedAt: q.updated_at,
+  resolvedAt: q.resolved_at || undefined,
+  resolvedById: q.resolved_by || undefined,
+  resolvedByName: q.resolved_by_name || undefined,
+  closedAt: q.closed_at || undefined,
+  slaDeadline: q.sla_deadline,
+  slaBreached: Boolean(q.sla_breached),
+  assignedExpertId: q.assigned_expert_id || undefined,
+  assignedExpertName: q.assigned_expert_name || undefined,
+  assignedExpertRate: q.assigned_expert_rate ? parseFloat(q.assigned_expert_rate) : undefined,
+  assignedEngineerId: q.assigned_engineer_id || undefined,
+  assignedEngineerName: q.assigned_engineer_name || undefined,
+  engineerLocation: q.assigned_engineer_location || q.engineer_location || undefined,
+  resolutionSummary: q.resolution_summary || undefined,
+  preventiveMeasures: q.preventive_measures || undefined,
+  clientRating: q.client_rating || undefined,
+  clientFeedback: q.client_feedback || undefined,
+  attachments: (q.attachments || []).map((a: any) => ({
+    id: a.id,
+    name: a.file_name || a.name,
+    size: a.file_size || a.size || 'File',
+    type: a.file_type || a.type || 'application/octet-stream',
+    uploadedBy: a.uploaded_by_name || a.uploadedBy || 'User',
+    uploadedAt: a.created_at || a.uploadedAt || q.created_at,
+    url: a.file_url || a.url || undefined
+  })),
+  workLogs: (q.workLogs || []).map((wl: any) => ({
+    id: wl.id,
+    queryId: wl.query_id,
+    authorId: wl.author_id,
+    authorName: wl.author_name || 'Technical Specialist',
+    authorRole: wl.author_role || 'EXPERT',
+    hoursSpent: parseFloat(wl.hours_spent || '1.0'),
+    notes: wl.notes,
+    timestamp: wl.created_at,
+    isDiagnostic: Boolean(wl.is_diagnostic)
+  }))
+});
 
-  // ONLY show data that is in PostgreSQL database or created by user (NO hardcoded mock fallback)
+const mapRawMessage = (m: any): ChatMessage => ({
+  id: m.id,
+  queryId: m.query_id,
+  senderId: m.sender_id,
+  senderName: m.sender_name || 'User',
+  senderRole: m.sender_role || 'CLIENT',
+  message: m.message,
+  timestamp: m.created_at,
+  isInternalNote: Boolean(m.is_internal_note),
+  isSystem: Boolean(m.is_system),
+  isRead: Boolean(m.is_read),
+  readAt: m.read_at || undefined,
+  attachmentName: m.attachment_name || undefined,
+  attachmentUrl: m.attachment_url || undefined
+});
+
+export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser, isAuthenticated } = useAuth();
+
+  // ONLY show live records from PostgreSQL for the authenticated user (NO hardcoded dummy data)
   const [tickets, setTickets] = useState<QueryTicket[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
   const [payments, setPayments] = useState<PaymentTransaction[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  // Fetch all live records from the database
-  const refreshData = async () => {
+  const refreshData = useCallback(async () => {
+    if (!isAuthenticated || !currentUser) {
+      setTickets([]);
+      setMessages([]);
+      setActivityLogs([]);
+      setPayments([]);
+      setIsLoading(false);
+      return;
+    }
+
     try {
-      // 1. Fetch queries from PostgreSQL
+      // 1. Fetch queries from PostgreSQL (backend enforces client_id = req.user.id for CLIENT)
       const qRes = await api.get('/queries');
+      let allowedTicketIds: Set<string> | null = null;
       if (qRes.success && Array.isArray(qRes.data)) {
-        const liveTickets: QueryTicket[] = qRes.data.map((q: any) => ({
-          id: q.id,
-          ticketNumber: q.ticket_number,
-          ticketType: q.ticket_number?.startsWith('SER') ? 'SER' : 'INC',
-          title: q.title,
-          category: q.category,
-          subcategory: q.subcategory || '',
-          impact: q.impact,
-          urgency: q.urgency,
-          priority: q.priority,
-          status: q.status,
-          clientId: q.client_id,
-          clientName: q.client_name || 'Client',
-          clientCompany: q.company || 'Enterprise Client',
-          clientEmail: q.client_email || 'client@enterprise.com',
-          clientPhone: q.client_phone || '',
-          shortDescription: q.short_description,
-          detailedDescription: q.detailed_description,
-          environment: q.environment,
-          assignmentGroup: q.assignment_group,
-          estimatedCost: parseFloat(q.estimated_cost || '3500'),
-          actualCost: q.actual_cost ? parseFloat(q.actual_cost) : undefined,
-          isEscrowFunded: Boolean(q.is_escrow_funded),
-          isPaymentReleased: Boolean(q.is_payment_released),
-          createdAt: q.created_at,
-          updatedAt: q.updated_at,
-          slaDeadline: q.sla_deadline,
-          slaBreached: Boolean(q.sla_breached),
-          assignedExpertId: q.assigned_expert_id,
-          assignedEngineerId: q.assigned_engineer_id,
-          resolutionSummary: q.resolution_summary,
-          preventiveMeasures: q.preventive_measures,
-          clientRating: q.client_rating,
-          clientFeedback: q.client_feedback,
-          attachments: [],
-          workLogs: (q.workLogs || []).map((wl: any) => ({
-            id: wl.id,
-            queryId: wl.query_id,
-            authorId: wl.author_id,
-            authorName: wl.author_name || 'Technical Specialist',
-            authorRole: wl.author_role || 'EXPERT',
-            hoursSpent: parseFloat(wl.hours_spent || '1.0'),
-            notes: wl.notes,
-            timestamp: wl.created_at,
-            isDiagnostic: Boolean(wl.is_diagnostic)
-          }))
-        }));
+        let liveTickets: QueryTicket[] = qRes.data.map(mapRawTicket);
+
+        // Defense-in-depth client isolation on frontend state as well
+        if (currentUser.role === 'CLIENT') {
+          liveTickets = liveTickets.filter((t) => t.clientId === currentUser.id);
+          allowedTicketIds = new Set(liveTickets.map((t) => t.id));
+        }
         setTickets(liveTickets);
       }
 
       // 2. Fetch payments from PostgreSQL
       const pRes = await api.get('/payments');
       if (pRes.success && Array.isArray(pRes.data)) {
-        const livePayments: PaymentTransaction[] = pRes.data.map((p: any) => ({
+        let livePayments: PaymentTransaction[] = pRes.data.map((p: any) => ({
           id: p.id,
           ticketId: p.ticket_id,
           ticketNumber: p.ticket_number || 'TICKET',
@@ -135,13 +220,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           date: p.created_at,
           invoiceNumber: p.invoice_number || `INV-${p.id}`
         }));
+        if (currentUser.role === 'CLIENT') {
+          livePayments = livePayments.filter((p) => p.clientId === currentUser.id);
+        }
         setPayments(livePayments);
       }
 
       // 3. Fetch audit logs from PostgreSQL
       const aRes = await api.get('/audit-logs');
       if (aRes.success && Array.isArray(aRes.data)) {
-        const liveLogs: ActivityLog[] = aRes.data.map((a: any) => ({
+        let liveLogs: ActivityLog[] = aRes.data.map((a: any) => ({
           id: a.id,
           queryId: a.query_id || '',
           ticketNumber: a.ticket_number || '',
@@ -153,6 +241,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           timestamp: a.created_at,
           type: a.activity_type || 'comment'
         }));
+        if (currentUser.role === 'CLIENT' && allowedTicketIds) {
+          liveLogs = liveLogs.filter((l) => l.queryId && allowedTicketIds!.has(l.queryId));
+        }
         setActivityLogs(liveLogs);
       }
     } catch (err) {
@@ -160,22 +251,26 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [isAuthenticated, currentUser]);
 
-  // Background Live Synchronization Interval (Item 1: Real-time update across all tabs)
+  // Clear state immediately when account changes or user logs out, and live-sync every 6s
   useEffect(() => {
+    setTickets([]);
+    setMessages([]);
+    setActivityLogs([]);
+    setPayments([]);
     refreshData();
+
+    if (!isAuthenticated || !currentUser) return;
     const interval = setInterval(() => {
       refreshData();
-    }, 6000); // 6s real-time live sync
+    }, 6000);
     return () => clearInterval(interval);
-  }, [isAuthenticated]);
+  }, [isAuthenticated, currentUser?.id, refreshData]);
 
   const computePriority = (impact: QueryTicket['impact'], urgency: QueryTicket['urgency']): TicketPriority => {
     if (impact === 'ENTERPRISE' || urgency === 'EMERGENCY') return 'CRITICAL';
-    if (impact === 'HIGH' && urgency === 'HIGH') return 'HIGH';
     if (impact === 'HIGH' || urgency === 'HIGH') return 'HIGH';
-    if (impact === 'MEDIUM' && urgency === 'MEDIUM') return 'MEDIUM';
     if (impact === 'MEDIUM' || urgency === 'MEDIUM') return 'MEDIUM';
     return 'LOW';
   };
@@ -193,7 +288,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (data.ticketType === 'SER') estimatedCost = Math.round(estimatedCost * 0.7);
 
     try {
-      // 1. Save directly into PostgreSQL database via Backend API
       const res = await api.post('/queries', {
         title: data.title,
         category: data.category,
@@ -202,51 +296,27 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         urgency: data.urgency,
         shortDescription: data.shortDescription,
         detailedDescription: data.detailedDescription,
+        location: data.location || '',
         environment: data.environment,
         assignmentGroup: data.assignmentGroup,
         ticketType: data.ticketType || 'INC',
-        estimatedCost
+        estimatedCost,
+        attachments: data.attachments || []
       });
 
       if (res.success && res.data) {
-        const q = res.data;
-        const newTicket: QueryTicket = {
-          id: q.id,
-          ticketNumber: q.ticket_number,
-          ticketType: q.ticket_number?.startsWith('SER') ? 'SER' : 'INC',
-          title: q.title,
-          category: q.category,
-          subcategory: q.subcategory || '',
-          impact: q.impact,
-          urgency: q.urgency,
-          priority: q.priority,
-          status: q.status,
-          clientId: q.client_id || currentUser.id,
-          clientName: currentUser.name,
-          clientCompany: currentUser.company || 'Enterprise Client',
-          clientEmail: currentUser.email,
-          clientPhone: currentUser.phone,
-          shortDescription: q.short_description,
-          detailedDescription: q.detailed_description,
-          environment: q.environment,
-          assignmentGroup: q.assignment_group,
-          estimatedCost,
-          isEscrowFunded: true,
-          isPaymentReleased: false,
-          createdAt: q.created_at || new Date().toISOString(),
-          updatedAt: q.updated_at || new Date().toISOString(),
-          slaDeadline: q.sla_deadline,
-          slaBreached: false,
-          attachments: data.attachments || [],
-          workLogs: []
-        };
+        const mapped = mapRawTicket({
+          ...res.data,
+          client_name: currentUser.name,
+          company: currentUser.company || 'Enterprise Client',
+          client_email: currentUser.email,
+          client_phone: currentUser.phone
+        });
 
-        setTickets(prev => [newTicket, ...prev]);
-
-        // Immediate background refresh to sync with server
+        setTickets((prev) => [mapped, ...prev]);
         setTimeout(() => refreshData(), 400);
 
-        return { success: true, ticket: newTicket };
+        return { success: true, ticket: mapped };
       }
 
       return { success: false, error: res.error || 'Failed to submit ticket.' };
@@ -254,6 +324,107 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { success: false, error: err.message || 'Error communicating with database.' };
     }
   };
+
+  const editTicket: DataContextType['editTicket'] = async (ticketId, updates) => {
+    try {
+      const res = await api.patch(`/queries/${ticketId}`, updates);
+      if (res.success) {
+        await refreshData();
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to update ticket.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error updating ticket.' };
+    }
+  };
+
+  const cancelTicket: DataContextType['cancelTicket'] = async (ticketId, reason) => {
+    try {
+      const res = await api.post(`/queries/${ticketId}/cancel`, { reason });
+      if (res.success) {
+        await refreshData();
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to cancel ticket.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error cancelling ticket.' };
+    }
+  };
+
+  const reopenTicket: DataContextType['reopenTicket'] = async (ticketId, reason) => {
+    try {
+      const res = await api.post(`/queries/${ticketId}/reopen`, { reason });
+      if (res.success) {
+        await refreshData();
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to reopen ticket.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error reopening ticket.' };
+    }
+  };
+
+  const closeTicket: DataContextType['closeTicket'] = async (ticketId) => {
+    try {
+      const res = await api.post(`/queries/${ticketId}/close`, {});
+      if (res.success) {
+        await refreshData();
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to close ticket.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error closing ticket.' };
+    }
+  };
+
+  const uploadTicketAttachment: DataContextType['uploadTicketAttachment'] = async (ticketId, attachment) => {
+    try {
+      const res = await api.post(`/queries/${ticketId}/attachments`, attachment);
+      if (res.success) {
+        await refreshData();
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to upload attachment.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error uploading attachment.' };
+    }
+  };
+
+  const reportTicketIssue: DataContextType['reportTicketIssue'] = async (ticketId, reason, details) => {
+    try {
+      const res = await api.post(`/queries/${ticketId}/report`, { reason, details });
+      if (res.success) {
+        await refreshData();
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to submit report.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error submitting report.' };
+    }
+  };
+
+  const fetchMessagesForTicket = useCallback(async (ticketId: string): Promise<ChatMessage[]> => {
+    try {
+      const res = await api.get(`/messages/${ticketId}`);
+      if (res.success && Array.isArray(res.data)) {
+        const fetched = res.data.map(mapRawMessage);
+        setMessages((prev) => {
+          const others = prev.filter((m) => m.queryId !== ticketId);
+          return [...others, ...fetched];
+        });
+        return fetched;
+      }
+    } catch (err) {
+      console.warn('Failed to fetch ticket messages:', err);
+    }
+    return [];
+  }, []);
+
+  const markMessagesRead = useCallback(async (ticketId: string): Promise<void> => {
+    try {
+      await api.patch(`/messages/${ticketId}/read`, {});
+    } catch (_) {}
+  }, []);
 
   const acceptJobAsExpert: DataContextType['acceptJobAsExpert'] = async (ticketId, expertId) => {
     try {
@@ -273,7 +444,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.patch(`/queries/${ticketId}/status`, {
         status: 'ASSIGNED',
         engineerId,
-        notes: `Field Engineer dispatched to site.`
+        notes: 'Field Engineer dispatched to site.'
       });
       if (res.success) {
         await refreshData();
@@ -292,25 +463,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await refreshData();
         return { success: true };
       }
-    } catch (err) {
-      console.warn('Status patch failed:', err);
+      return { success: false, error: res.error || 'Failed to update status.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error updating status.' };
     }
-
-    setTickets(prev =>
-      prev.map(t =>
-        t.id === ticketId
-          ? {
-              ...t,
-              status: newStatus,
-              updatedAt: new Date().toISOString()
-            }
-          : t
-      )
-    );
-    return { success: true };
   };
 
-  // Item 4: Real-Time Work Log & Comment Logger for BOTH Client & Expert
   const addWorkLog: DataContextType['addWorkLog'] = async (ticketId, hours, notes, isDiagnostic = false) => {
     try {
       const res = await api.post(`/queries/${ticketId}/work-logs`, {
@@ -322,68 +480,36 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await refreshData();
         return { success: true };
       }
-    } catch (err) {
-      console.warn('Backend work log call failed, updating local state', err);
+      return { success: false, error: res.error || 'Failed to add work log.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error adding work log.' };
     }
-
-    const now = new Date().toISOString();
-    const authorId = currentUser?.id || 'usr-system';
-    const authorName = currentUser?.name || 'User';
-    const authorRole = currentUser?.role || 'CLIENT';
-
-    const newLog: WorkLog = {
-      id: `wl-${Date.now()}`,
-      queryId: ticketId,
-      authorId,
-      authorName,
-      authorRole,
-      hoursSpent: hours,
-      notes,
-      timestamp: now,
-      isDiagnostic
-    };
-
-    setTickets(prev =>
-      prev.map(t =>
-        t.id === ticketId
-          ? {
-              ...t,
-              workLogs: [newLog, ...(t.workLogs || [])],
-              updatedAt: now
-            }
-          : t
-      )
-    );
-
-    return { success: true };
   };
 
-  const sendChatMessage: DataContextType['sendChatMessage'] = async (ticketId, text, attachmentName) => {
-    const ticket = tickets.find(t => t.id === ticketId);
-    if (!ticket) return { success: false, error: 'Ticket not found' };
-
+  const sendChatMessage: DataContextType['sendChatMessage'] = async (
+    ticketId,
+    text,
+    attachmentName,
+    attachmentUrl,
+    isInternalNote = false
+  ) => {
     try {
-      await api.post(`/messages/${ticketId}`, { message: text, attachmentName });
-    } catch (_) {}
-
-    const now = new Date().toISOString();
-    const senderId = currentUser?.id || 'usr-client-1';
-    const senderName = currentUser?.name || 'User';
-    const senderRole = currentUser?.role || 'CLIENT';
-
-    const newMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      queryId: ticketId,
-      senderId,
-      senderName,
-      senderRole,
-      message: text,
-      timestamp: now,
-      attachmentName
-    };
-
-    setMessages(prev => [...prev, newMsg]);
-    return { success: true };
+      const res = await api.post(`/messages/${ticketId}`, {
+        message: text,
+        attachmentName,
+        attachmentUrl,
+        isInternalNote
+      });
+      if (res.success && res.data) {
+        const savedMsg = mapRawMessage(res.data);
+        setMessages((prev) => [...prev, savedMsg]);
+        setTimeout(() => refreshData(), 400);
+        return { success: true };
+      }
+      return { success: false, error: res.error || 'Failed to send message.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error sending message.' };
+    }
   };
 
   const resolveTicket: DataContextType['resolveTicket'] = async (ticketId, resolutionSummary, preventiveMeasures) => {
@@ -396,24 +522,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await refreshData();
         return { success: true };
       }
-    } catch (_) {}
-
-    const now = new Date().toISOString();
-    setTickets(prev =>
-      prev.map(t =>
-        t.id === ticketId
-          ? {
-              ...t,
-              status: 'RESOLVED',
-              resolvedAt: now,
-              updatedAt: now,
-              resolutionSummary,
-              preventiveMeasures
-            }
-          : t
-      )
-    );
-    return { success: true };
+      return { success: false, error: res.error || 'Failed to resolve ticket.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error resolving ticket.' };
+    }
   };
 
   const confirmAndReleasePayment: DataContextType['confirmAndReleasePayment'] = async (ticketId, rating, feedback) => {
@@ -426,30 +538,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await refreshData();
         return { success: true };
       }
-    } catch (_) {}
-
-    const now = new Date().toISOString();
-    setTickets(prev =>
-      prev.map(t =>
-        t.id === ticketId
-          ? {
-              ...t,
-              status: 'CLIENT_CONFIRMED',
-              closedAt: now,
-              updatedAt: now,
-              clientRating: rating,
-              clientFeedback: feedback,
-              isPaymentReleased: true
-            }
-          : t
-      )
-    );
-    return { success: true };
+      return { success: false, error: res.error || 'Failed to confirm resolution.' };
+    } catch (err: any) {
+      return { success: false, error: err.message || 'Error confirming resolution.' };
+    }
   };
 
   const adminOverrideTicket: DataContextType['adminOverrideTicket'] = async (ticketId, updates) => {
-    setTickets(prev =>
-      prev.map(t =>
+    setTickets((prev) =>
+      prev.map((t) =>
         t.id === ticketId
           ? { ...t, ...updates, updatedAt: new Date().toISOString() }
           : t
@@ -458,14 +555,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { success: true };
   };
 
-  const getTicketById = (ticketId: string) => {
-    return tickets.find(t => t.id === ticketId);
-  };
-
-  const getMessagesForTicket = (ticketId: string) => {
-    return messages.filter(m => m.queryId === ticketId);
-  };
-
+  const getTicketById = (ticketId: string) => tickets.find((t) => t.id === ticketId);
+  const getMessagesForTicket = (ticketId: string) => messages.filter((m) => m.queryId === ticketId);
   const resetToDefaultData = () => {
     refreshData();
   };
@@ -480,6 +571,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         refreshData,
         createTicket,
+        editTicket,
+        cancelTicket,
+        reopenTicket,
+        closeTicket,
+        uploadTicketAttachment,
+        reportTicketIssue,
+        fetchMessagesForTicket,
+        markMessagesRead,
         acceptJobAsExpert,
         assignEngineerToTicket,
         updateTicketStatus,

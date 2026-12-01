@@ -53,6 +53,11 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, size = 'md' })
       label: 'Closed',
       textClass: 'text-[#64756D]',
       markerClass: 'bg-[#94A59C]'
+    },
+    CANCELLED: {
+      label: 'Cancelled',
+      textClass: 'text-[#64756D]',
+      markerClass: 'bg-[#B0BDB6]'
     }
   };
 

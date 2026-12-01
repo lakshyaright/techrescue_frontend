@@ -9,7 +9,8 @@ export type TicketStatus =
   | 'WAITING_FOR_CLIENT' 
   | 'RESOLVED' 
   | 'CLIENT_CONFIRMED' 
-  | 'CLOSED';
+  | 'CLOSED'
+  | 'CANCELLED';
 
 export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -88,7 +89,11 @@ export interface ChatMessage {
   message: string;
   timestamp: string;
   isInternalNote?: boolean;
+  isSystem?: boolean;
+  isRead?: boolean;
+  readAt?: string;
   attachmentName?: string;
+  attachmentUrl?: string;
 }
 
 export interface QueryTicket {
@@ -119,6 +124,7 @@ export interface QueryTicket {
 
   shortDescription: string;
   detailedDescription: string;
+  location?: string;
   environment: 'Azure Cloud' | 'AWS' | 'Hybrid Cloud' | 'On-Premises Datacenter' | 'Corporate Office LAN';
   assignmentGroup: 'Cloud Operations' | 'Core Networking' | 'Information Security' | 'Desktop & Hardware Engineering';
   
@@ -130,6 +136,8 @@ export interface QueryTicket {
   createdAt: string;
   updatedAt: string;
   resolvedAt?: string;
+  resolvedById?: string;
+  resolvedByName?: string;
   closedAt?: string;
   
   slaDeadline: string; // ISO String

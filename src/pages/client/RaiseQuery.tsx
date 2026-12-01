@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FileText,
@@ -13,7 +13,9 @@ import {
   AlertCircle,
   Send,
   ShieldCheck,
-  Clock
+  Clock,
+  Search,
+  ChevronDown
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -33,8 +35,8 @@ const SUBCATEGORIES_BY_CATEGORY: Record<TicketCategory, string[]> = {
     'Cloud Networking & Load Balancer'
   ],
   'Network & Firewall': [
-    'Office Wi-Fi / LAN Connectivity',
     'VPN & Remote Access',
+    'Office Wi-Fi / LAN Connectivity',
     'Firewall Rule & Port Configuration',
     'Router / Switch Hardware Issue',
     'ISP / WAN Link Degradation'
@@ -158,6 +160,171 @@ const formatFileSize = (bytes: number): string => {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 };
 
+const readFileAsDataUrl = (file: File): Promise<string | undefined> => {
+  // Only embed data URLs for previewable files up to 2.5MB
+  if (file.size > 2.5 * 1024 * 1024) return Promise.resolve(undefined);
+  if (
+    !file.type.startsWith('image/') &&
+    file.type !== 'application/pdf' &&
+    file.type !== 'text/plain'
+  ) {
+    return Promise.resolve(undefined);
+  }
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : undefined);
+    reader.onerror = () => resolve(undefined);
+    reader.readAsDataURL(file);
+  });
+};
+
+interface SearchableDropdownProps {
+  id: string;
+  label: string;
+  placeholder: string;
+  searchPlaceholder: string;
+  options: string[];
+  value: string;
+  onChange: (val: string) => void;
+  disabled?: boolean;
+  error?: string;
+}
+
+const SearchableDropdown: React.FC<SearchableDropdownProps> = ({
+  id,
+  label,
+  placeholder,
+  searchPlaceholder,
+  options,
+  value,
+  onChange,
+  disabled = false,
+  error
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen && inputRef.current) {
+      inputRef.current.focus();
+    } else if (!isOpen) {
+      setSearchQuery('');
+    }
+  }, [isOpen]);
+
+  const filtered = options.filter((opt) =>
+    opt.toLowerCase().includes(searchQuery.trim().toLowerCase())
+  );
+
+  return (
+    <div ref={containerRef} className="relative">
+      <label htmlFor={id} className="block text-sm font-semibold text-[#111C17] mb-1.5">
+        {label} <span className="text-[#059669]">*</span>
+      </label>
+
+      <button
+        id={id}
+        type="button"
+        disabled={disabled}
+        onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-left flex items-center justify-between gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] disabled:bg-[#F4F7F5] disabled:text-[#8A9C92] disabled:cursor-not-allowed cursor-pointer ${
+          error ? 'border-[#DC2626]' : isOpen ? 'border-[#059669]' : 'border-[#D7E3DC]'
+        }`}
+      >
+        <span className={`truncate ${value ? 'text-[#111C17] font-medium' : 'text-[#8A9C92]'}`}>
+          {value || placeholder}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-[#6B7E74] shrink-0 transition-transform ${
+            isOpen ? 'rotate-180 text-[#059669]' : ''
+          }`}
+        />
+      </button>
+
+      {isOpen && !disabled && (
+        <div className="absolute z-30 mt-1.5 w-full bg-white border border-[#D7E3DC] rounded-lg shadow-lg overflow-hidden">
+          <div className="p-2 border-b border-[#E4ECE7] bg-[#F8FBF9]">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#6B7E74] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setIsOpen(false);
+                  if (e.key === 'Enter' && filtered.length > 0) {
+                    e.preventDefault();
+                    onChange(filtered[0]);
+                    setIsOpen(false);
+                  }
+                }}
+                placeholder={searchPlaceholder}
+                className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-[#D7E3DC] rounded-md text-[#111C17] placeholder:text-[#8A9C92] focus:outline-none focus:border-[#059669]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7E74] hover:text-[#111C17] cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <ul className="max-h-56 overflow-y-auto py-1">
+            {filtered.length === 0 ? (
+              <li className="px-3.5 py-3 text-xs text-[#6B7E74] text-center">
+                No matching options for "{searchQuery}"
+              </li>
+            ) : (
+              filtered.map((option) => {
+                const isSelected = option === value;
+                return (
+                  <li key={option}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange(option);
+                        setIsOpen(false);
+                      }}
+                      className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#ECFDF5] text-[#047857] font-semibold'
+                          : 'text-[#111C17] hover:bg-[#F4F7F5]'
+                      }`}
+                    >
+                      <span className="truncate">{option}</span>
+                      {isSelected && <Check className="w-4 h-4 text-[#059669] shrink-0" />}
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </div>
+      )}
+
+      {error && <p className="text-xs text-[#DC2626] mt-1.5">{error}</p>}
+    </div>
+  );
+};
+
 export const RaiseQuery: React.FC = () => {
   const navigate = useNavigate();
   const { createTicket } = useData();
@@ -250,9 +417,10 @@ export const RaiseQuery: React.FC = () => {
     }
   };
 
-  const handleCategoryChange = (selected: TicketCategory | '') => {
-    setCategory(selected);
-    setSubcategory(selected ? SUBCATEGORIES_BY_CATEGORY[selected][0] : '');
+  const handleCategoryChange = (selected: string) => {
+    const typed = selected as TicketCategory;
+    setCategory(typed);
+    setSubcategory(typed ? SUBCATEGORIES_BY_CATEGORY[typed][0] : '');
     setFieldErrors((prev) => {
       const next = { ...prev };
       delete next.category;
@@ -261,21 +429,25 @@ export const RaiseQuery: React.FC = () => {
     });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     const now = new Date().toISOString();
     const uploader = currentUser?.name || 'Client';
 
-    const newItems: TicketAttachment[] = Array.from(files).map((file, idx) => ({
-      id: `att-${Date.now()}-${idx}`,
-      name: file.name,
-      size: formatFileSize(file.size),
-      type: file.type || 'application/octet-stream',
-      uploadedBy: uploader,
-      uploadedAt: now
-    }));
+    const fileList = Array.from(files);
+    const newItems: TicketAttachment[] = await Promise.all(
+      fileList.map(async (file, idx) => ({
+        id: `att-${Date.now()}-${idx}`,
+        name: file.name,
+        size: formatFileSize(file.size),
+        type: file.type || 'application/octet-stream',
+        uploadedBy: uploader,
+        uploadedAt: now,
+        url: await readFileAsDataUrl(file)
+      }))
+    );
 
     setAttachments((prev) => [...prev, ...newItems]);
     if (fileInputRef.current) {
@@ -303,17 +475,13 @@ export const RaiseQuery: React.FC = () => {
     const selectedPriorityConfig =
       PRIORITY_OPTIONS.find((p) => p.value === priority) || PRIORITY_OPTIONS[1];
 
-    const trimmedLocation = locationOffice.trim();
-    const fullDescription = trimmedLocation
-      ? `${description.trim()}\n\nLocation / Office: ${trimmedLocation}`
-      : description.trim();
-
     setIsSubmitting(true);
     try {
       const res = await createTicket({
         title: subject.trim(),
         shortDescription: subject.trim(),
-        detailedDescription: fullDescription,
+        detailedDescription: description.trim(),
+        location: locationOffice.trim() || undefined,
         category,
         subcategory,
         impact: selectedPriorityConfig.impact,
@@ -364,7 +532,7 @@ export const RaiseQuery: React.FC = () => {
           <button
             type="button"
             onClick={() => setTicketType('INC')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
               ticketType === 'INC'
                 ? 'bg-[#059669] text-white'
                 : 'text-[#52645B] hover:text-[#111C17]'
@@ -375,7 +543,7 @@ export const RaiseQuery: React.FC = () => {
           <button
             type="button"
             onClick={() => setTicketType('SER')}
-            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
               ticketType === 'SER'
                 ? 'bg-[#059669] text-white'
                 : 'text-[#52645B] hover:text-[#111C17]'
@@ -399,7 +567,7 @@ export const RaiseQuery: React.FC = () => {
                 key={phase.number}
                 type="button"
                 onClick={() => handlePhaseJump(phase.number)}
-                className={`flex items-start gap-3 p-3 rounded-lg border text-left transition-colors ${
+                className={`flex items-start gap-3 p-3 rounded-lg border text-left transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#ECFDF5] border-[#059669]'
                     : isCompleted
@@ -449,11 +617,11 @@ export const RaiseQuery: React.FC = () => {
       {/* Main Phase Form Card */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-[#D7E3DC] rounded-xl overflow-hidden"
+        className="bg-white border border-[#D7E3DC] rounded-xl overflow-visible"
         noValidate
       >
         {/* Phase Banner Header */}
-        <div className="px-6 py-5 border-b border-[#E4ECE7] bg-[#F8FBF9] flex items-center justify-between gap-4">
+        <div className="px-6 py-5 border-b border-[#E4ECE7] bg-[#F8FBF9] rounded-t-xl flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#059669]">
               Phase {currentPhase} of 3
@@ -509,7 +677,7 @@ export const RaiseQuery: React.FC = () => {
                       });
                     }
                   }}
-                  placeholder="e.g. Unable to connect to corporate VPN from Mumbai branch office"
+                  placeholder="e.g. Unable to connect to corporate VPN from Delhi office"
                   maxLength={160}
                   className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] placeholder:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] ${
                     fieldErrors.subject ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
@@ -566,80 +734,41 @@ export const RaiseQuery: React.FC = () => {
             </>
           )}
 
-          {/* PHASE 2: ISSUE CLASSIFICATION */}
+          {/* PHASE 2: ISSUE CLASSIFICATION (with Searchable Category & Subcategory) */}
           {currentPhase === 2 && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {/* Category */}
-                <div>
-                  <label
-                    htmlFor="ticket-category"
-                    className="block text-sm font-semibold text-[#111C17] mb-1.5"
-                  >
-                    Category <span className="text-[#059669]">*</span>
-                  </label>
-                  <select
-                    id="ticket-category"
-                    value={category}
-                    onChange={(e) => handleCategoryChange(e.target.value as TicketCategory | '')}
-                    className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] ${
-                      fieldErrors.category ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
-                    }`}
-                    required
-                  >
-                    <option value="">Select issue category</option>
-                    {CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldErrors.category && (
-                    <p className="text-xs text-[#DC2626] mt-1.5">{fieldErrors.category}</p>
-                  )}
-                </div>
+                <SearchableDropdown
+                  id="ticket-category"
+                  label="Category"
+                  placeholder="Select or search category..."
+                  searchPlaceholder="Search category (e.g. Network, Cloud, Security)..."
+                  options={CATEGORIES}
+                  value={category}
+                  onChange={handleCategoryChange}
+                  error={fieldErrors.category}
+                />
 
-                {/* Subcategory */}
-                <div>
-                  <label
-                    htmlFor="ticket-subcategory"
-                    className="block text-sm font-semibold text-[#111C17] mb-1.5"
-                  >
-                    Subcategory <span className="text-[#059669]">*</span>
-                  </label>
-                  <select
-                    id="ticket-subcategory"
-                    value={subcategory}
-                    disabled={!category}
-                    onChange={(e) => {
-                      setSubcategory(e.target.value);
-                      if (fieldErrors.subcategory) {
-                        setFieldErrors((prev) => {
-                          const next = { ...prev };
-                          delete next.subcategory;
-                          return next;
-                        });
-                      }
-                    }}
-                    className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-lg text-[#111C17] disabled:bg-[#F4F7F5] disabled:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669] ${
-                      fieldErrors.subcategory ? 'border-[#DC2626]' : 'border-[#D7E3DC]'
-                    }`}
-                    required
-                  >
-                    {!category ? (
-                      <option value="">Select a category first</option>
-                    ) : (
-                      SUBCATEGORIES_BY_CATEGORY[category].map((sub) => (
-                        <option key={sub} value={sub}>
-                          {sub}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                  {fieldErrors.subcategory && (
-                    <p className="text-xs text-[#DC2626] mt-1.5">{fieldErrors.subcategory}</p>
-                  )}
-                </div>
+                <SearchableDropdown
+                  id="ticket-subcategory"
+                  label="Subcategory"
+                  placeholder={category ? 'Select or search subcategory...' : 'Select a category first'}
+                  searchPlaceholder="Search subcategory (e.g. VPN, Wi-Fi, Backup)..."
+                  options={category ? SUBCATEGORIES_BY_CATEGORY[category] : []}
+                  value={subcategory}
+                  disabled={!category}
+                  onChange={(val) => {
+                    setSubcategory(val);
+                    if (fieldErrors.subcategory) {
+                      setFieldErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.subcategory;
+                        return next;
+                      });
+                    }
+                  }}
+                  error={fieldErrors.subcategory}
+                />
               </div>
 
               {/* Priority Selection */}
@@ -662,7 +791,7 @@ export const RaiseQuery: React.FC = () => {
                         key={opt.value}
                         type="button"
                         onClick={() => setPriority(opt.value)}
-                        className={`p-4 rounded-lg border text-left transition-colors ${
+                        className={`p-4 rounded-lg border text-left transition-colors cursor-pointer ${
                           isSelected
                             ? 'bg-[#ECFDF5] border-[#059669]'
                             : 'bg-white border-[#D7E3DC] hover:border-[#059669]/60'
@@ -724,7 +853,7 @@ export const RaiseQuery: React.FC = () => {
                     type="text"
                     value={locationOffice}
                     onChange={(e) => setLocationOffice(e.target.value)}
-                    placeholder="e.g. Bengaluru HQ – 4th Floor, Server Room B, or Remote"
+                    placeholder="e.g. Delhi, India — 4th Floor, or Remote"
                     className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-white border border-[#D7E3DC] rounded-lg text-[#111C17] placeholder:text-[#8A9C92] focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#059669]"
                   />
                 </div>
@@ -781,7 +910,7 @@ export const RaiseQuery: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => removeAttachment(file.id)}
-                          className="p-1 text-[#52645B] hover:text-[#DC2626] transition-colors"
+                          className="p-1 text-[#52645B] hover:text-[#DC2626] transition-colors cursor-pointer"
                           aria-label={`Remove ${file.name}`}
                         >
                           <X className="w-4 h-4" />
@@ -836,13 +965,13 @@ export const RaiseQuery: React.FC = () => {
         </div>
 
         {/* Footer Navigation Bar */}
-        <div className="px-6 py-4 bg-[#F8FBF9] border-t border-[#E4ECE7] flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#F8FBF9] border-t border-[#E4ECE7] rounded-b-xl flex items-center justify-between gap-3">
           {currentPhase > 1 ? (
             <button
               type="button"
               onClick={handlePrevPhase}
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#111C17] bg-white border border-[#D7E3DC] rounded-lg hover:bg-[#F4F7F5] transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#111C17] bg-white border border-[#D7E3DC] rounded-lg hover:bg-[#F4F7F5] transition-colors disabled:opacity-50 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               Previous Phase
@@ -851,7 +980,7 @@ export const RaiseQuery: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/client/dashboard')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#52645B] bg-white border border-[#D7E3DC] rounded-lg hover:text-[#111C17] hover:bg-[#F4F7F5] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#52645B] bg-white border border-[#D7E3DC] rounded-lg hover:text-[#111C17] hover:bg-[#F4F7F5] transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -861,7 +990,7 @@ export const RaiseQuery: React.FC = () => {
             <button
               type="button"
               onClick={handleNextPhase}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors cursor-pointer"
             >
               Continue to Phase {currentPhase + 1}
               <ArrowRight className="w-4 h-4" />
@@ -870,7 +999,7 @@ export const RaiseQuery: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#059669] hover:bg-[#047857] rounded-lg transition-colors disabled:opacity-60 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               {isSubmitting ? 'Submitting Ticket...' : 'Submit Ticket'}
